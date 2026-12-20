@@ -56,7 +56,7 @@ bench/
   kalimat_sulit/ uji 20 kalimat sulit untuk beberapa mesin
   data/          dataset rilis + kartu dataset
   tasks/         tugas agen dan jawaban benar
-docs/            rencana proyek dan catatan riset
+docs/            roadmap (ROADMAP.md) dan catatan riset
 ```
 
 ## Pengembangan
