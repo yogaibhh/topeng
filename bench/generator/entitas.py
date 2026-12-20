@@ -1,0 +1,245 @@
+"""Generator entitas sintetis Indonesia (deterministik per random.Random)."""
+
+from __future__ import annotations
+
+import random
+import string
+from functools import lru_cache
+from pathlib import Path
+
+from samaran.formats.nik import buat_nik
+from samaran.formats.wilayah import _muat_wilayah, _set_kecamatan, nama_wilayah
+
+__all__ = [
+    "buat_npwp",
+    "buat_jkn",
+    "buat_plat",
+    "buat_hp",
+    "buat_nama",
+    "buat_alamat",
+]
+
+_DATA_DIR = Path(__file__).resolve().parent / "data"
+
+# Kode jenis wajib pajak 2 digit pada NPWP format lama (15 digit).
+_PREFIX_NPWP_15 = ("01", "02", "03", "04", "05", "06", "07", "08", "09")
+
+# Kode wilayah huruf TNKB / NRKB di Indonesia.
+_KODE_PLAT = (
+    "A", "B", "D", "E", "F", "G", "H", "K", "L", "M", "N", "P", "R", "S", "T", "W", "Z",
+    "AA", "AB", "AD", "AE", "AG",
+    "BA", "BB", "BD", "BE", "BG", "BH", "BK", "BL", "BM", "BN", "BP",
+    "DA", "DB", "DC", "DD", "DE", "DG", "DH", "DK", "DL", "DM", "DN", "DP", "DR", "DS", "DT", "DW",
+    "EA", "EB", "ED",
+    "KB", "KH", "KT", "KU",
+    "PA", "PB",
+)
+
+# Awalan 4 digit (format nasional 08xx) operator seluler Indonesia.
+_PREFIX_HP = (
+    "0811", "0812", "0813", "0814", "0815", "0816", "0817", "0818", "0819",
+    "0821", "0822", "0823",
+    "0831", "0838",
+    "0851", "0852", "0853", "0856", "0857", "0858", "0859",
+    "0877", "0878",
+    "0881", "0882",
+    "0895", "0896", "0897", "0898", "0899",
+)
+
+_GELAR_DEPAN_LAKI = ("H.", "Dr.", "Ir.", "Drs.", "Prof. Dr.")
+_GELAR_DEPAN_PEREMPUAN = ("Hj.", "Dr.", "Ir.", "Dra.", "Prof. Dr.")
+_GELAR_BELAKANG = (
+    "S.H.",
+    "S.E.",
+    "S.T.",
+    "S.Kom.",
+    "S.Sos.",
+    "S.Pd.",
+    "S.KM.",
+    "S.Psi.",
+    "S.IP.",
+    "M.Si.",
+    "M.M.",
+    "M.H.",
+    "M.Pd.",
+    "A.Md.",
+    "S.E., M.M.",
+    "S.Sos., M.Si.",
+    "S.T., M.T.",
+)
+
+# Kombinasi nama penuh tokoh publik nyata yang dihindari agar tidak muncul utuh.
+_NAMA_TERLARANG = frozenset(
+    {
+        "bunga citra lestari",
+        "dewi lestari",
+        "hendra setiawan",
+        "surya saputra",
+        "taufik hidayat",
+        "budi gunawan",
+        "budi hartono",
+        "slamet raharjo",
+    }
+)
+
+
+@lru_cache(maxsize=None)
+def _muat_daftar(nama_berkas: str) -> tuple[str, ...]:
+    jalur = _DATA_DIR / nama_berkas
+    baris = [
+        line.strip()
+        for line in jalur.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    return tuple(baris)
+
+
+def _luhn_check_digit(delapan_digit: str) -> str:
+    """Hitung digit cek ke-9 dengan algoritma Luhn mod-10 untuk 8 digit awal NPWP."""
+    total = 0
+    for idx, ch in enumerate(reversed(delapan_digit)):
+        val = int(ch)
+        if idx % 2 == 0:
+            val *= 2
+            if val > 9:
+                val -= 9
+        total += val
+    return str((10 - (total % 10)) % 10)
+
+
+def _buat_npwp_15_digits(rng: random.Random) -> str:
+    prefix = rng.choice(_PREFIX_NPWP_15)
+    pokok = f"{rng.randint(0, 999_999):06d}"
+    cek = _luhn_check_digit(prefix + pokok)
+    kpp = f"{rng.randint(1, 999):03d}"
+    cabang = "000" if rng.random() < 0.85 else f"{rng.randint(1, 9):03d}"
+    return f"{prefix}{pokok}{cek}{kpp}{cabang}"
+
+
+def buat_npwp(rng: random.Random, digit: int = 16) -> str:
+    """Buat NPWP sintetis format 16 digit (PMK 112/2022) atau 15 digit lama."""
+    if digit == 15:
+        d = _buat_npwp_15_digits(rng)
+        return f"{d[:2]}.{d[2:5]}.{d[5:8]}.{d[8]}-{d[9:12]}.{d[12:15]}"
+    if digit == 16:
+        # 50% WP Orang Pribadi Penduduk (memakai NIK), 50% WP Badan/Instansi ("0" + 15 digit lama)
+        if rng.choice((True, False)):
+            return buat_nik(rng)
+        return "0" + _buat_npwp_15_digits(rng)
+    raise ValueError(f"digit NPWP harus 15 atau 16, diterima: {digit!r}")
+
+
+def buat_jkn(rng: random.Random) -> str:
+    """Buat nomor kartu JKN (BPJS Kesehatan) sintetis 13 digit."""
+    ekor = rng.randint(1, 9_999_999_999)
+    return f"000{ekor:010d}"
+
+
+def buat_plat(rng: random.Random) -> str:
+    """Buat nomor registrasi kendaraan bermotor (plat nomor) sintetis sesuai Perpol 7/2021."""
+    wilayah = rng.choice(_KODE_PLAT)
+    nomor = rng.randint(1, 9999)
+    panjang_seri = rng.choice((1, 2, 2, 3, 3, 3))
+    seri = "".join(rng.choice(string.ascii_uppercase) for _ in range(panjang_seri))
+    return f"{wilayah} {nomor} {seri}"
+
+
+def buat_hp(rng: random.Random, gaya: str = "rapat") -> str:
+    """Buat nomor HP seluler Indonesia sintetis dalam gaya rapat/spasi/hubung/+62."""
+    if gaya not in ("rapat", "spasi", "hubung", "+62"):
+        raise ValueError(f"gaya nomor HP tidak dikenal: {gaya!r}")
+
+    prefix = rng.choice(_PREFIX_HP)
+    total_digit = rng.choice((10, 11, 12, 12, 13))
+    ekor_len = total_digit - len(prefix)
+    ekor = "".join(str(rng.randint(0, 9)) for _ in range(ekor_len))
+    nasional = prefix + ekor
+
+    if gaya == "rapat":
+        return nasional
+    if gaya == "spasi":
+        return f"{nasional[:4]} {nasional[4:8]} {nasional[8:]}"
+    if gaya == "hubung":
+        return f"{nasional[:4]}-{nasional[4:8]}-{nasional[8:]}"
+    return f"+62{nasional[1:]}"
+
+
+def buat_nama(
+    rng: random.Random,
+    perempuan: bool | None = None,
+    gelar: bool = False,
+) -> tuple[str, bool]:
+    """Buat nama orang Indonesia sintetis beserta penanda jenis kelamin (nama, perempuan)."""
+    is_perempuan = rng.choice((False, True)) if perempuan is None else perempuan
+
+    if is_perempuan:
+        depan_pool = _muat_daftar("nama_depan_perempuan.txt")
+        belakang_pool = _muat_daftar("nama_belakang_perempuan.txt") + _muat_daftar("nama_belakang_umum.txt")
+        gelar_depan_pool = _GELAR_DEPAN_PEREMPUAN
+    else:
+        depan_pool = _muat_daftar("nama_depan_laki.txt")
+        belakang_pool = _muat_daftar("nama_belakang_laki.txt") + _muat_daftar("nama_belakang_umum.txt")
+        gelar_depan_pool = _GELAR_DEPAN_LAKI
+
+    while True:
+        jumlah_kata = rng.choices((1, 2, 3), weights=(5, 75, 20), k=1)[0]
+        depan = rng.choice(depan_pool)
+        if jumlah_kata == 1:
+            bagian = [depan]
+        elif jumlah_kata == 2:
+            belakang = rng.choice(belakang_pool)
+            while belakang == depan:
+                belakang = rng.choice(belakang_pool)
+            bagian = [depan, belakang]
+        else:
+            tengah = rng.choice(depan_pool)
+            while tengah == depan:
+                tengah = rng.choice(depan_pool)
+            belakang = rng.choice(belakang_pool)
+            while belakang in (depan, tengah):
+                belakang = rng.choice(belakang_pool)
+            bagian = [depan, tengah, belakang]
+
+        nama_dasar = " ".join(bagian)
+        if nama_dasar.lower() not in _NAMA_TERLARANG:
+            break
+
+    if not gelar:
+        return nama_dasar, is_perempuan
+
+    mode_gelar = rng.choice(("depan", "belakang", "keduanya"))
+    hasil = nama_dasar
+    if mode_gelar in ("depan", "keduanya"):
+        hasil = f"{rng.choice(gelar_depan_pool)} {hasil}"
+    if mode_gelar in ("belakang", "keduanya"):
+        hasil = f"{hasil}, {rng.choice(_GELAR_BELAKANG)}"
+    return hasil, is_perempuan
+
+
+def buat_alamat(rng: random.Random, kode_kecamatan: str | None = None) -> str:
+    """Buat alamat sintetis dengan jalan karangan dan wilayah resmi dari wilayah.csv."""
+    if kode_kecamatan is None:
+        _, _, daftar_kec = _muat_wilayah()
+        kec = rng.choice(daftar_kec)
+    else:
+        if kode_kecamatan not in _set_kecamatan():
+            raise ValueError(f"kode kecamatan tidak dikenal: {kode_kecamatan!r}")
+        kec = kode_kecamatan
+
+    jalan = rng.choice(_muat_daftar("nama_jalan.txt"))
+    kelurahan = rng.choice(_muat_daftar("nama_kelurahan.txt"))
+    nomor = rng.randint(1, 240)
+    akhiran_no = rng.choice(("", "", "", "A", "B", "C"))
+    rt = rng.randint(1, 18)
+    rw = rng.randint(1, 12)
+    label_kel = rng.choice(("Kel.", "Desa"))
+
+    nama_kec = nama_wilayah(kec)
+    nama_kab = nama_wilayah(kec[:4])
+    nama_prov = nama_wilayah(kec[:2])
+
+    return (
+        f"{jalan} No. {nomor}{akhiran_no}, "
+        f"RT {rt:03d}/RW {rw:03d}, {label_kel} {kelurahan}, "
+        f"Kec. {nama_kec}, {nama_kab}, {nama_prov}"
+    )
