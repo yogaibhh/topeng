@@ -128,14 +128,19 @@ class GabunganSamaran:
     PETA = {"NAME": "NAMA", "ADDRESS": "ALAMAT", "NIK": "NIK", "NPWP": "NPWP", "BPJS": "JKN",
             "PLATE": "PLAT", "PHONE": "HP", "NIP": "NIP"}
 
-    def __init__(self, models, indopii_model, praproses=False):
+    PETA_REDAKTA = {"NAMA": "NAMA", "ALAMAT": "ALAMAT", "NIK": "NIK", "NIP": "NIP", "NO_HP": "HP", "NPWP": "NPWP"}
+
+    def __init__(self, models, indopii_model, praproses=False, redakta_model=None):
         from topeng.detectors.kawallm import KawalLMDetector
 
         self.k = KawalLMDetector()
         self.i = indopii_model
+        self.r = redakta_model
         self.praproses = praproses
+        if redakta_model is not None:
+            self.name = "topeng: kawalLM + IndoPII Mini + Redakta"
         if praproses:
-            self.name = "topeng: kawalLM + IndoPII Mini + rapikan kapital"
+            self.name += " + rapikan kapital"
 
     def __call__(self, text):
         from topeng.merge import gabung
@@ -147,7 +152,12 @@ class GabunganSamaran:
 
         dari_indopii = [Span(p.start, p.end, EntityType(self.PETA[p.label]), 0.8, "indopii")
                         for p in self.i(text) if p.label in self.PETA]
-        return [Pred(s.start, s.end, s.type.value) for s in gabung(self.k.detect(text), dari_indopii)]
+        dari_redakta = []
+        if self.r is not None:
+            dari_redakta = [Span(p.start, p.end, EntityType(self.PETA_REDAKTA[p.label]), 0.8, "redakta")
+                            for p in self.r(text) if p.label in self.PETA_REDAKTA]
+        return [Pred(s.start, s.end, s.type.value)
+                for s in gabung(self.k.detect(text), dari_indopii, dari_redakta)]
 
 
 # ---------- skor ----------
@@ -187,11 +197,16 @@ def nilai(rows, mesin):
             hasil["per_jenis"][g[2]][1] += 1
             if not ok:
                 lolos.append(f"{g[2]}:{t[g[0]:g[1]]!r}")
-        fp = [p for p in preds if not any(p.start < g[1] and g[0] < p.end for g in gs)]
+        # data pribadi yang belum punya EntityType (tanggal lahir, email, ...) tidak dihitung recall,
+        # tapi deteksinya juga bukan salah deteksi
+        lain = [(e["start"], e["end"]) for e in row.get("entitas_lain", [])]
+        fp = [p for p in preds if not any(p.start < g[1] and g[0] < p.end for g in [*gs, *lain])]
         hasil["salah_deteksi"] += len(fp)
         if gs:
             hasil["dok_pii"] += 1
             hasil["bocor_dok"] += bool(lolos)
+        elif lain:
+            pass  # bukan dokumen bersih
         else:
             hasil["dok_bersih"] += 1
             hasil["dok_bersih_tersentuh"] += bool(fp)
@@ -245,11 +260,16 @@ def main():
     for r in rows:
         r.setdefault("catatan", ", ".join(r.get("pengacau", [])) or "-")
     indopii_model = IndoPII(a.models, True)
+    try:
+        redakta_model = Redakta(a.models)
+    except Exception:
+        redakta_model = None
     mesin, dilewati = [], []
     for buat in (lambda: KawalLM(a.models), lambda: IndoPII(a.models, False), lambda: indopii_model,
-                 lambda: Redakta(a.models), lambda: Presidio(a.models),
+                 lambda: redakta_model or Redakta(a.models), lambda: Presidio(a.models),
                  lambda: GabunganSamaran(a.models, indopii_model),
-                 lambda: GabunganSamaran(a.models, indopii_model, praproses=True)):
+                 lambda: GabunganSamaran(a.models, indopii_model, praproses=True),
+                 lambda: GabunganSamaran(a.models, indopii_model, redakta_model=redakta_model or Redakta(a.models))):
         try:
             m = buat()
             m(rows[0]["teks"])  # pemanasan, tidak dihitung

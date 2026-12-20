@@ -41,6 +41,24 @@ def test_gabung_menangkan_prioritas_lalu_panjang():
     assert hasil == [nama_b, nik]
 
 
+def test_gabung_tidak_menyisakan_potongan_nomor():
+    # kasus nyata v0.1: model lain membaca NPWP sebagai NIK yang terpotong
+    npwp_utuh = Span(10, 26, E.NPWP, 0.8, "indopii")
+    nik_potong = Span(12, 26, E.NIK, 0.8, "redakta")
+    assert gabung([nik_potong], [npwp_utuh]) == [npwp_utuh]
+
+
+def test_gabung_memperlebar_kalau_tidak_ada_yang_menutup_penuh():
+    a = Span(0, 10, E.NIK, 0.9)
+    b = Span(8, 14, E.HP, 0.9)
+    assert gabung([a, b]) == [Span(0, 14, E.NIK, 0.9)]
+
+
+def test_gabung_span_terpisah_tetap_terpisah():
+    a, b = Span(0, 4, E.NAMA), Span(5, 9, E.NAMA)
+    assert gabung([b, a]) == [a, b]
+
+
 def test_samarkan_dan_kembalikan_bolak_balik():
     teks = "Budi (NIK 3201040509900001) lapor. HP Budi 0812-3456-7890."
     spans = gabung(

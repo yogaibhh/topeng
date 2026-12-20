@@ -1,5 +1,33 @@
 # Temuan minggu 1: seberapa bocor mesin deteksi data pribadi Indonesia?
 
+## Pembaruan (putaran 2, 20 Desember 2026): koreksi dan temuan baru
+
+Putaran 2 menambah dua set uji: IndoPII-Bench (480 dokumen, CC BY-SA 4.0, data tidak di-commit ke repo) dan dataset v0.1 (600 dokumen dengan kasus tepi: nama "bin/binti", nama huruf kecil atau kapital semua, alamat parsial, plat huruf kecil, telepon rumah, NIK salah ketik 15 digit). Aturan skor juga diperbaiki: deteksi yang mengenai data pribadi yang belum punya `EntityType` (tanggal lahir, email, rekening, dll., kolom `entitas_lain`) tidak lagi dihitung salah deteksi. Angka salah deteksi di bawah karena itu berbeda dari putaran 1.
+
+**Dok. bocor** (dokumen dengan minimal satu entitas lolos):
+
+| Konfigurasi | 20 kalimat | v0 | v0.1 | IndoPII-Bench |
+| --- | --- | --- | --- | --- |
+| IndoPII Mini (aturan+model) | 4/17 | 62/541 | 151/526 | 87/390 |
+| Redakta PDP 278M | 6/17 | 242/541 | 242/526 | 135/390 |
+| Topeng: kawalLM + IndoPII Mini | 3/17 | 53/541 | 147/526 | 87/390 |
+| Topeng: + rapikan kapital | 3/17 | 33/541 | 139/526 | 87/390 |
+| Topeng: kawalLM + IndoPII Mini + Redakta, penengah lama | 1/17 | 31/541 | 32/526 | 45/390 |
+| **Topeng: kawalLM + IndoPII Mini + Redakta, penengah baru** | **1/17** | **19/541** | **21/526** | **34/390** |
+
+**Salah deteksi (span) dan kecepatan, gabungan tiga mesin dibanding dua:** IndoPII-Bench 88 → 172, v0.1 11 → 26; sekitar 6–8 → 33–44 ms per dokumen di CPU laptop.
+
+**Penengah baru (`topeng.merge`).** Penengah lama membuang utuh span yang kalah. Di gabungan tiga mesin itu membuat HP, NPWP, dan JKN lebih sering bocor daripada IndoPII Mini saja, karena Redakta sering memotong nomor. Contohnya NPWP `0027449487296000` dibaca sebagai `REKENING '00'` + `NIK '27449487296000'`; NIK menang karena prioritasnya tertinggi, lalu "00" tersisa. Penengah baru mengelompokkan span yang tumpang-tindih. Ia memilih span terbaik yang menutup seluruh kelompok, atau memperlebar span terbaik kalau tidak ada yang menutup penuh. Hasil konfigurasi dua mesin tidak berubah.
+
+1. **Koreksi: `rapikan_kapital` tidak menggeneralisasi.** Penurunan −38% di v0 hanya terjadi di pengacau buatan kita sendiri, sesuai kekhawatiran di bagian batasan putaran 1. Di v0.1 efeknya −5%; di IndoPII-Bench nol. Praproses ini tetap ada di `topeng.praproses` karena tidak merugikan, tapi bukan temuan yang layak diklaim.
+2. **Temuan yang menggeneralisasi: dua model NER yang dirangkai saling menutup kelemahan.** Menambah Redakta ke kawalLM + IndoPII Mini, dengan penengah baru, menurunkan dokumen bocor di keempat set, termasuk dari 87 ke 34 (−61%) di IndoPII-Bench, set yang bukan buatan kita. Redakta lebih kuat di nama dalam kasus tepi v0.1 (794/829 lawan 677/829 untuk IndoPII Mini); IndoPII Mini lebih kuat di alamat, plat, dan JKN.
+3. **Harganya nyata:** salah deteksi sekitar dua kali lipat dan latensi sekitar lima kali lipat. Untuk gerbang yang tujuannya mencegah bocor, ini pertukaran yang masuk akal, tapi harus jadi pilihan kebijakan ("teliti" lawan "cepat"), bukan bawaan diam-diam.
+4. **Catatan bias tetap berlaku:** IndoPII-Bench dibuat dan dinilai dengan bantuan LLM oleh pembuat IndoPII Mini, bukan anotasi manusia. Belum ada set yang dicek manusia.
+
+Bagian di bawah ini adalah laporan putaran 1, dibiarkan apa adanya.
+
+---
+
 20 Desember 2026. Semua data sintetis. Angka lengkap ada di [4-mesin-20-kalimat.md](4-mesin-20-kalimat.md) (dengan rincian per kalimat) dan [mesin-dataset-v0.md](mesin-dataset-v0.md). Skripnya `bench/kalimat_sulit/run.py`.
 
 ## Cara mengukur

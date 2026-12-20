@@ -8,12 +8,13 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 | Mesin | Dok. bocor | Recall total | Salah deteksi (span) | Kalimat bersih tersentuh | ms/kalimat |
 | --- | --- | --- | --- | --- | --- |
 | kawalLM 0.4.0 | 17/17 | 12/40 (30%) | 0 | 0/3 | 0.1 |
-| IndoPII Mini (aturan saja) | 15/17 | 15/40 (38%) | 2 | 0/3 | 0.2 |
-| IndoPII Mini (aturan+model) | 4/17 | 36/40 (90%) | 2 | 0/3 | 4.5 |
-| Redakta PDP 278M (ONNX int8) | 6/17 | 33/40 (82%) | 1 | 0/3 | 14.6 |
-| Presidio bawaan (en) | 10/17 | 26/40 (65%) | 42 | 3/3 | 18.7 |
-| topeng: kawalLM + IndoPII Mini | 3/17 | 37/40 (92%) | 0 | 0/3 | 4.4 |
-| topeng: kawalLM + IndoPII Mini + rapikan kapital | 3/17 | 37/40 (92%) | 0 | 0/3 | 4.0 |
+| IndoPII Mini (aturan saja) | 15/17 | 15/40 (38%) | 2 | 0/3 | 0.1 |
+| IndoPII Mini (aturan+model) | 4/17 | 36/40 (90%) | 2 | 0/3 | 3.1 |
+| Redakta PDP 278M (ONNX int8) | 6/17 | 33/40 (82%) | 1 | 0/3 | 11.0 |
+| Presidio bawaan (en) | 10/17 | 26/40 (65%) | 42 | 3/3 | 11.6 |
+| topeng: kawalLM + IndoPII Mini | 3/17 | 37/40 (92%) | 0 | 0/3 | 3.1 |
+| topeng: kawalLM + IndoPII Mini + rapikan kapital | 3/17 | 37/40 (92%) | 0 | 0/3 | 2.9 |
+| topeng: kawalLM + IndoPII Mini + Redakta | 1/17 | 39/40 (98%) | 0 | 0/3 | 14.6 |
 
 ## Recall per jenis
 
@@ -26,6 +27,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 | Presidio bawaan (en) | 0/3 | 4/4 | 1/1 | 15/21 | 4/6 | 1/1 | 1/2 | 0/2 |
 | topeng: kawalLM + IndoPII Mini | 3/3 | 4/4 | 1/1 | 19/21 | 5/6 | 1/1 | 2/2 | 2/2 |
 | topeng: kawalLM + IndoPII Mini + rapikan kapital | 3/3 | 4/4 | 1/1 | 19/21 | 5/6 | 1/1 | 2/2 | 2/2 |
+| topeng: kawalLM + IndoPII Mini + Redakta | 3/3 | 4/4 | 1/1 | 21/21 | 5/6 | 1/1 | 2/2 | 2/2 |
 
 ## Rincian per kalimat
 
@@ -40,6 +42,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NIK:'3201 0157 0885 0003', NAMA:'siti rahmawati'; salah deteksi PERSON:'sy mau', PERSON:'tanya bansos'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### wa-02 (wa): NIK dipisah titik, huruf dipanjangkan
 
@@ -52,6 +55,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NIK:'3273.0244.1262.0007'; salah deteksi PERSON:'pakkk tolong dong', PERSON:'ibu sy blm', PERSON:'nik nya'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### wa-03 (wa): HP +62, alamat tanpa label dan huruf kecil
 
@@ -64,6 +68,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos ALAMAT:'gang mawar no 12 rt 03/05 kel. sukamaju'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### wa-04 (wa): nama panggilan huruf kecil tanpa label
 
@@ -76,6 +81,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'minta surat'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### wa-05 (wa): karakter tak terlihat di tengah NIK; NIK salah ketik 15 digit tetap bocor identitas
 
@@ -88,6 +94,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'kmrn sy salah ketik', PERSON:'jd'
 - **topeng: kawalLM + IndoPII Mini**: lolos NIK:'357801010199002'
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: lolos NIK:'357801010199002'
+- **topeng: kawalLM + IndoPII Mini + Redakta**: lolos NIK:'357801010199002'
 
 ### wa-06 (wa): nama kapital dengan bin, HP pemisah tak beraturan
 
@@ -100,6 +107,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NAMA:'SUPRIYADI bin KARTO'
 - **topeng: kawalLM + IndoPII Mini**: lolos NAMA:'SUPRIYADI bin KARTO'
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: lolos NAMA:'SUPRIYADI bin KARTO'
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-01 (pengaduan): kasus rapi, pembanding
 
@@ -112,6 +120,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos ALAMAT:'Jl. Kenanga II No. 7, RT 02 RW 09, Kel. Cempaka Putih', PLAT:'B 1923 KZT'; salah deteksi PERSON:'Saya melaporkan'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-02 (pengaduan): nama satu kata, nomor JKN 13 digit
 
@@ -124,6 +133,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'sudah tiga hari demam', PERSON:'dan belum'
 - **topeng: kawalLM + IndoPII Mini**: lolos NAMA:'Marlina'
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: lolos NAMA:'Marlina'
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-03 (pengaduan): plat huruf kecil tanpa spasi
 
@@ -136,6 +146,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos PLAT:'d4521abc'; salah deteksi PERSON:'tiap malam di depan sekolah'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-04 (pengaduan): nama yang juga kata umum
 
@@ -148,6 +159,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'Yang lapor', PERSON:'di depan rumahnya tumbang', PERSON:'sejak kemarin'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-05 (pengaduan): jebakan: 16 digit yang strukturnya lolos sebagai NIK tapi konteksnya kode transaksi
 
@@ -160,6 +172,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'sudah diproses', PERSON:'dibayar ulang', US_BANK_NUMBER:'3201150520240001', US_DRIVER_LICENSE:'3201150520240001'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-06 (pengaduan): NPWP 16 digit format lama berawalan 0
 
@@ -172,6 +185,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NAMA:'Yohanes Pardede'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### aduan-07 (pengaduan): NPWP 15 digit bertitik
 
@@ -184,6 +198,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NPWP:'01.987.654.3-215.000'; salah deteksi PERSON:'sudah dua kali'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### surat-01 (surat): nama pejabat bergelar, NIP berspasi
 
@@ -196,6 +211,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'Yang bertanda tangan', PERSON:'Drs', LOCATION:'M.Si.', PERSON:'tersebut lengkap', URL:'M.Si'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### surat-02 (surat): bersih: nomor surat dan alamat kantor pemerintah
 
@@ -208,6 +224,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'Nomor', PERSON:'Surat Keterangan Domisili', PERSON:'Tegar Beriman', PERSON:'Cibinong'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### surat-03 (surat): surat keterangan lengkap
 
@@ -220,6 +237,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos ALAMAT:'Perumahan Griya Asri Blok C3 No. 15'; salah deteksi PERSON:'Menerangkan bahwa Sdr', LOCATION:'Medan', DATE_TIME:'14-07-1988', PERSON:'NIK', PERSON:'penduduk kami'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### notulen-01 (notulen): banyak nama dan jabatan, nama berulang
 
@@ -232,6 +250,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: lolos NAMA:'Sri Wahyuni', NAMA:'Teguh', NAMA:'Teguh'; salah deteksi PERSON:'Kasi Pelayanan', PERSON:'dan perwakilan'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### notulen-02 (notulen): telepon rumah, nama satu kata
 
@@ -244,6 +263,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'Tindak', LOCATION:'Jumat'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### notulen-03 (notulen): bersih: angka statistik
 
@@ -256,6 +276,7 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi PERSON:'bulan lalu'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
 
 ### notulen-04 (notulen): NIK rapat, nama keluarga
 
@@ -268,3 +289,4 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 - **Presidio bawaan (en)**: salah deteksi LOCATION:'Coblong', PERSON:'dan KK', PERSON:'nama suaminya'
 - **topeng: kawalLM + IndoPII Mini**: semua benar
 - **topeng: kawalLM + IndoPII Mini + rapikan kapital**: semua benar
+- **topeng: kawalLM + IndoPII Mini + Redakta**: semua benar
