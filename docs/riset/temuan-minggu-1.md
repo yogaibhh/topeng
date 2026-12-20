@@ -1,0 +1,68 @@
+# Temuan minggu 1: seberapa bocor mesin deteksi data pribadi Indonesia?
+
+20 Desember 2026. Semua data sintetis. Angka lengkap ada di [4-mesin-20-kalimat.md](4-mesin-20-kalimat.md) (dengan rincian per kalimat) dan [mesin-dataset-v0.md](mesin-dataset-v0.md). Skripnya `bench/kalimat_sulit/run.py`.
+
+## Cara mengukur
+
+- **Tertangkap:** semua huruf dan angka sebuah entitas tertutup oleh deteksi, apa pun labelnya. Kalau NIK hanya tertutup separuh, sisanya tetap bocor, jadi dihitung lolos.
+- **Dok. bocor:** dokumen yang masih memuat minimal satu entitas lolos. Ini angka utama, sesuai rencana proyek.
+- **Salah deteksi:** span yang tidak menyentuh entitas berlabel.
+- **Dua set uji:**
+  - 20 kalimat sulit yang ditulis tangan (`bench/kalimat_sulit/kalimat.jsonl`).
+  - Dataset v0: 600 dokumen dari generator, 1.941 entitas, belum dicek manusia.
+
+## Hasil utama
+
+| Mesin | 20 kalimat: dok. bocor | Dataset v0: dok. bocor | Dataset v0: recall | Dataset v0: salah deteksi | ms/dok |
+| --- | --- | --- | --- | --- | --- |
+| kawalLM 0.4.0 | 17/17 | 541/541 | 47% | 15 | 0,1 |
+| IndoPII Mini (aturan saja) | 15/17 | 499/541 | 48% | 15 | 0,3 |
+| IndoPII Mini (aturan+model) | 4/17 | 62/541 | 97% | 26 | 9 |
+| Redakta PDP 278M (ONNX int8) | 6/17 | 242/541 | 84% | 102 | 31 |
+| Presidio bawaan (en) | 10/17 | 434/541 | 63% | 3.085 | 35 |
+| **Topeng: kawalLM + IndoPII Mini** | **3/17** | **53/541** | **97%** | **9** | 9 |
+| **Topeng + rapikan kapital** | **3/17** | **33/541** | **98%** | **9** | 9 |
+
+## Yang terlihat
+
+1. **Tidak ada mesin tunggal yang cukup.**
+   - kawalLM menangkap nomor dengan sangat baik (NIK, HP, JKN, dan NIP 100% di dataset v0). Tapi kawalLM tidak dirancang untuk nama dan alamat, jadi setiap dokumen yang memuat nama bocor.
+   - Model NER kuat di nama, tapi melewatkan sebagian nomor:
+     - Redakta tidak punya label plat dan BPJS/JKN, sehingga plat 0/92 dan JKN 49/97.
+     - IndoPII Mini melewatkan satu nomor telepon rumah (021-…).
+2. **Merangkai keduanya adalah hasil terbaik di kedua set.** Gabungan Topeng menurunkan dokumen bocor dari 62 (IndoPII Mini saja) ke 53, dan salah deteksi dari 26 ke 9. Penengah `topeng.merge` memilih span nomor dari kawalLM di atas tebakan model. Ini mendukung arah proyek: merangkai, bukan menulis ulang.
+3. **Sisa kebocoran gabungan di dataset v0 semuanya nama (54 dari 54).** Sebagian besar ada di dokumen dengan pengacau kapitalisasi acak ("RInI pErMANa"): 29 dari 54.
+4. **Praproses `rapikan_kapital` menurunkan dokumen bocor dari 53 ke 33 (−38%) tanpa salah deteksi baru.**
+   - Cara kerjanya: kata yang kapitalisasinya tak beraturan dirapikan menjadi "Rini Permana" sebelum masuk model. Kata yang huruf kecil semua atau kapital semua tidak disentuh.
+   - Panjang teks tetap sama, jadi posisi span berlaku untuk teks asli.
+   - Sudah masuk pustaka sebagai `topeng.praproses`.
+5. **Presidio bawaan tidak cocok untuk teks Indonesia.** Presidio menandai banyak kata biasa: 3.085 salah deteksi, dan semua kalimat bersih ikut tersentuh. Recall-nya untuk alamat 0% dan plat 2%. Presidio hanya layak sebagai batas bawah, seperti di rencana.
+6. **Kasus yang lolos dari semua mesin di 20 kalimat:**
+   - NIK salah ketik 15 digit (`357801010199002`). Tidak dikenali sebagai NIK, padahal masih membuka identitas.
+   - Nama kapital semua dengan "bin" (`SUPRIYADI bin KARTO`).
+   - Nama satu kata setelah "ibu" (`Marlina`). Ini lolos dari gabungan Topeng dan dari IndoPII Mini; kawalLM juga melewatkannya.
+7. **Jebakan kode transaksi 16 digit yang strukturnya valid sebagai NIK tidak ditandai oleh kawalLM, IndoPII Mini, maupun Redakta.** Itu benar untuk kalimat ini. Tapi artinya juga, kalau NIK asli ditulis dalam konteks "kode", mesin bisa saja melewatkannya. Ini perlu diuji terpisah.
+
+## Batasan, dibaca sebelum mengutip angka
+
+- **Dataset v0 dibuat oleh generator proyek ini sendiri dan belum dicek manusia.** Pengacau kapitalisasi acak juga buatan proyek ini, jadi perbaikan `rapikan_kapital` bisa terlalu cocok dengan pengacau sendiri. Di teks WA nyata, nama lebih sering huruf kecil semua atau kapital semua daripada acak per huruf. Angka −38% harus diuji ulang di IndoPII-Bench dan di set yang dicek manusia sebelum diklaim.
+- **IndoPII Mini dilatih dengan data sintetis buatan LLM, mirip gaya dataset v0.** Recall 97%-nya di sini kemungkinan lebih tinggi daripada di teks nyata. Kartu modelnya sendiri melaporkan F1 turun ke 0,737 di teks nyata.
+- **20 kalimat sulit ditulis oleh pihak yang sama yang menulis skrip uji**, sebelum hasil dilihat. Jumlahnya terlalu kecil untuk angka yang bisa digeneralisasi.
+- **Label emas 20 kalimat belum mencakup tempat dan tanggal lahir.** Di `surat-03`, IndoPII Mini dan Redakta menandai "Medan 14-07-1988" dan itu terhitung salah deteksi, padahal tanggal lahir termasuk data pribadi. Yang perlu diperbaiki label emasnya, bukan modelnya.
+- **Salah deteksi Presidio dihitung per span**, termasuk tanggal dan lokasi umum. Sebagian mungkin tidak berbahaya, tapi tetap merusak teks untuk agen.
+- **Waktu diukur di CPU laptop** (ms per dokumen, setelah pemanasan) dan hanya kasar.
+
+## Langkah berikutnya
+
+- Jalankan semua mesin di IndoPII-Bench, supaya tidak dituduh memilih data yang menguntungkan.
+- Perbaiki generator untuk kasus tepi yang belum ada di v0:
+  - alamat parsial dan huruf kecil
+  - plat huruf kecil tanpa spasi
+  - telepon rumah
+  - nama dengan "bin"/"binti"
+  - NIK salah ketik
+  - nama yang diulang
+  - pengecoh di tengah paragraf
+- Tambah label tempat dan tanggal lahir.
+- Cek manusia 150 dokumen (minggu 5).
+- Bandingkan `rapikan_kapital` dengan alternatif yang tidak bergantung pada pengacau sendiri, misalnya menjalankan model dua kali di teks asli dan versi huruf kecil.

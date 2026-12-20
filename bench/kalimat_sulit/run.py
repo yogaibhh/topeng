@@ -7,6 +7,9 @@ topeng.merge sebagai pratinjau gerbang.
 Kriteria tertangkap: semua karakter huruf/angka di entitas emas tertutup oleh span
 prediksi, apa pun labelnya (sisa yang tidak tertutup = bocor).
 
+Butuh: onnxruntime, "tokenizers<1" (API 1.0 tidak kompatibel dengan IndoPII Mini dan skrip ini),
+presidio-analyzer + spaCy en_core_web_lg (opsional; dilewati kalau belum ada).
+
 Jalankan dari akar repo:
     uv run python bench/kalimat_sulit/run.py --models C:/Users/ASUS/orca/models
 """
@@ -104,6 +107,11 @@ class Presidio:
     name = "Presidio bawaan (en)"
 
     def __init__(self, _models):
+        import spacy.util
+
+        # AnalyzerEngine() mengunduh model sendiri kalau belum ada; jangan diam-diam mengunduh 400 MB di sini
+        if not spacy.util.is_package("en_core_web_lg"):
+            raise RuntimeError("model spaCy en_core_web_lg belum terpasang (python -m spacy download en_core_web_lg)")
         from presidio_analyzer import AnalyzerEngine
 
         self._a = AnalyzerEngine()
@@ -120,15 +128,22 @@ class GabunganSamaran:
     PETA = {"NAME": "NAMA", "ADDRESS": "ALAMAT", "NIK": "NIK", "NPWP": "NPWP", "BPJS": "JKN",
             "PLATE": "PLAT", "PHONE": "HP", "NIP": "NIP"}
 
-    def __init__(self, models, indopii_model):
+    def __init__(self, models, indopii_model, praproses=False):
         from topeng.detectors.kawallm import KawalLMDetector
 
         self.k = KawalLMDetector()
         self.i = indopii_model
+        self.praproses = praproses
+        if praproses:
+            self.name = "topeng: kawalLM + IndoPII Mini + rapikan kapital"
 
     def __call__(self, text):
         from topeng.merge import gabung
+        from topeng.praproses import rapikan_kapital
         from topeng.types import EntityType, Span
+
+        if self.praproses:
+            text = rapikan_kapital(text)  # panjang tetap, span berlaku untuk teks asli
 
         dari_indopii = [Span(p.start, p.end, EntityType(self.PETA[p.label]), 0.8, "indopii")
                         for p in self.i(text) if p.label in self.PETA]
@@ -138,7 +153,9 @@ class GabunganSamaran:
 # ---------- skor ----------
 
 def emas(row):
-    """Ubah [nilai, jenis] jadi span; nilai berulang dicari berurutan."""
+    """Ubah label jadi span. Format dataset v0: {start,end,type}. Format kalimat sulit: [nilai, jenis]."""
+    if row["entitas"] and isinstance(row["entitas"][0], dict):
+        return [(e["start"], e["end"], e["type"]) for e in row["entitas"]]
     out, cari_dari = [], defaultdict(int)
     for nilai, jenis in row["entitas"]:
         i = row["teks"].index(nilai, cari_dari[nilai])
@@ -219,18 +236,40 @@ def laporan(rows, semua):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True, help="folder berisi indopii-mini/ dan redakta-pdp-278m/")
+    ap.add_argument("--data", default=str(HERE / "kalimat.jsonl"), help="jsonl: kalimat sulit atau dataset v0")
     ap.add_argument("--out", default=str(Path("docs/riset/4-mesin-20-kalimat.md")))
+    ap.add_argument("--judul", default="4 mesin, 20 kalimat sulit")
+    ap.add_argument("--tanpa-rincian", action="store_true", help="hanya ringkasan (untuk dataset besar)")
     a = ap.parse_args()
-    rows = [json.loads(l) for l in (HERE / "kalimat.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [json.loads(l) for l in Path(a.data).read_text(encoding="utf-8").splitlines() if l.strip()]
+    for r in rows:
+        r.setdefault("catatan", ", ".join(r.get("pengacau", [])) or "-")
     indopii_model = IndoPII(a.models, True)
-    mesin = [KawalLM(a.models), IndoPII(a.models, False), indopii_model, Redakta(a.models), Presidio(a.models),
-             GabunganSamaran(a.models, indopii_model)]
-    for m in mesin:
-        m(rows[0]["teks"])  # pemanasan, tidak dihitung
+    mesin, dilewati = [], []
+    for buat in (lambda: KawalLM(a.models), lambda: IndoPII(a.models, False), lambda: indopii_model,
+                 lambda: Redakta(a.models), lambda: Presidio(a.models),
+                 lambda: GabunganSamaran(a.models, indopii_model),
+                 lambda: GabunganSamaran(a.models, indopii_model, praproses=True)):
+        try:
+            m = buat()
+            m(rows[0]["teks"])  # pemanasan, tidak dihitung
+            mesin.append(m)
+        except Exception as e:  # model belum terunduh, dsb.
+            dilewati.append(f"{type(e).__name__}: {str(e)[:120]}")
     semua = {m.name: nilai(rows, m) for m in mesin}
+    teks = laporan(rows, semua).replace("# 4 mesin, 20 kalimat sulit", f"# {a.judul}", 1)
+    if a.tanpa_rincian:
+        teks = teks.split("## Rincian")[0]
+    if a.data != str(HERE / "kalimat.jsonl"):
+        teks = teks.replace("Kalimat ditulis tangan, sintetis, di `kalimat.jsonl`.",
+                            f"Data: `{Path(a.data).as_posix()}` ({len(rows)} dokumen sintetis, belum dicek manusia).", 1)
+        teks = teks.replace(" 20 kalimat terlalu sedikit untuk angka yang bisa digeneralisasi; ini untuk melihat pola kegagalan.", "", 1)
+    if dilewati:
+        teks = teks.replace("## Ringkasan", "**Mesin yang belum bisa dijalankan:** " + "; ".join(dilewati)
+                            + "\n\n## Ringkasan", 1)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(laporan(rows, semua), encoding="utf-8")
-    print(laporan(rows, semua).split("## Rincian")[0])
+    Path(a.out).write_text(teks, encoding="utf-8")
+    print(teks.split("## Rincian")[0])
 
 
 if __name__ == "__main__":
