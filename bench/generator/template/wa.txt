@@ -57,8 +57,28 @@ halo pak, truk dengan nomor polisi {PLAT} muatannya berceceran di jalan utama. s
 ---
 permisi bu, tolong cek pemadanan nik {NIK} dengan npwp {NPWP} milik {NAMA_P}. tadi dicoba di aplikasi masih gagal terus
 ---
+pagi min, sy {NAMA_BIN} mau urus kk dan ktp yg hilang. nik {NIK}, rumah di {ALAMAT}, kl selesai hubungi {HP} ya
+---
+halo pak, ini {NAMA_BINTI}, lahir di {TEMPAT_LAHIR} {TGL_LAHIR}. berkas bansos sy nik {NIK} blm cair, mohon dibantu cek
+---
+siang bu, sy mau laporin tetangga atas nama {NAMA_L1} yg motor plat {PLAT} nya suka ngebut di gang. tadi {NAMA_L1} juga parkir depan rumah sy di {ALAMAT}
+---
+min, tadi {NAMA_P1} datang ke kelurahan tp loket tutup. kata petugas {NAMA_P1} disuruh kirim foto kartu jkn {JKN} dan telp rumah {TELP_RUMAH} ke wa ini
+---
+permisi pak, kalau telepon rumah {TELP_RUMAH} bisa buat konfirmasi berkas ktp atas nama {NAMA} ga? alamat rumah di {ALAMAT}
+---
+halo admin, tolong bantu cek akta lahir anak dari {NAMA_BINTI}, kelahiran {TEMPAT_LAHIR} tanggal {TGL_LAHIR}. nik {NIK}, wa {HP}
+---
+sore min, motor plat {PLAT} parkir nutupin pintu rumah di {ALAMAT} sejak pagi. sy {NAMA_1} warga situ, kl butuh saksi {NAMA_1} siap dihubungi di {HP}
+---
+pak, berkas surat pindah a.n. {NAMA_BIN} sudah masuk belum ya? tempat lahir {TEMPAT_LAHIR}, tgl lahir {TGL_LAHIR}, nik {NIK}
+---
+selamat pagi bu, sy {NAMA_P1} mau tanya ktp sy kok blm jadi ya. kemarin {NAMA_P1} sudah rekam ulang di kecamatan, telp rumah {TELP_RUMAH}
+---
 pagi min, loket pelayanan kependudukan hari sabtu buka sampai jam berapa ya? apakah perlu daftar antrean online dulu?
 ---
 permisi pak, kalau mau urus pindah datang antar kabupaten syarat dokumen yang wajib dibawa apa saja ya? terima kasih
 ---
 siang admin, portal layanan pengaduan kok lagi tidak bisa dibuka sejak pagi ya? kira-kira selesai pemeliharaan jam berapa?
+---
+halo min, untuk legalisir fotokopi akta kelahiran apakah harus datang ke dinas atau bisa di kantor kecamatan saja ya? terima kasih

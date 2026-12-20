@@ -140,6 +140,51 @@ Perihal: Undangan Rapat Evaluasi Pelayanan Publik
 
 Mengundang seluruh kepala seksi pelayanan beserta perwakilan warga {NAMA_L} ({HP}) untuk menghadiri rapat evaluasi indeks kepuasan masyarakat tahun 2026 yang mencapai skor 86,4. Rapat dilaksanakan di Ruang Rapat Utama Gedung Sekretariat Daerah, Jl. Merdeka Timur No. 12.
 ---
+SURAT KETERANGAN PENDUDUK
+Nomor: 470/528/Kec/XI/2026
+
+Menerangkan bahwa {NAMA_BIN}, lahir di {TEMPAT_LAHIR} pada tanggal {TGL_LAHIR}, pemegang NIK {NIK}, beralamat di {ALAMAT}, benar tercatat sebagai penduduk tetap wilayah kami. Surat keterangan ini ditandatangani oleh Camat, Drs. {NAMA_L}, NIP {NIP}.
+---
+Nomor: 474/615/DKCS/X/2026
+Perihal: Surat Keterangan Kelahiran dan Data Kependudukan
+
+Berdasarkan register pencatatan sipil nomor 184/CS/2026, diterangkan bahwa {NAMA_BINTI}, tempat dan tanggal lahir {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}, berdomisili di {ALAMAT}. Untuk konfirmasi administrasi lanjutan, keluarga dapat dihubungi melalui telepon {TELP_RUMAH}.
+---
+SURAT PERNYATAAN VERIFIKASI BERKAS
+Nomor: 400/231/Kel/XII/2026
+
+Menyatakan bahwa pemohon {NAMA_P1} (lahir di {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}) telah menyerahkan kelengkapan dokumen di Kantor Kelurahan, Jl. Pemuda Raya No. 1. Apabila di kemudian hari diperlukan klarifikasi tambahan, {NAMA_P1} bersedia hadir sesuai undangan resmi.
+---
+Nomor: 503/442/DPMPTSP/XI/2026
+Perihal: Pemberitahuan Hasil Verifikasi Usaha
+
+Menindaklanjuti 78 permohonan izin bulan ini, berkas milik {NAMA_L1} (NPWP {NPWP}) pada lokasi {ALAMAT} dinyatakan memenuhi syarat. Saudara {NAMA_L1} dapat mengambil surat izin asli dengan membawa identitas resmi dan menghubungi narahubung pada telepon {TELP_RUMAH}.
+---
+SURAT KETERANGAN AHLI WARIS
+Nomor: 472/389/Kec/X/2026
+
+Yang bertanda tangan di bawah ini menerangkan bahwa {NAMA_BIN} (NIK {NIK}) dan {NAMA_BINTI} (NIK {NIK}) adalah ahli waris sah yang berdomisili di {ALAMAT}. Keterangan ini dicatat pada buku register kecamatan oleh petugas {NAMA}, NIP {NIP}.
+---
+Nomor: 440/317/Dinkes/XII/2026
+Perihal: Surat Rujukan Pelayanan Kesehatan
+
+Dengan ini merujuk peserta JKN atas nama {NAMA_P1} (TTL: {TEMPAT_LAHIR}, {TGL_LAHIR}, nomor kartu JKN {JKN}) ke Rumah Sakit Umum Daerah, Jl. Kesehatan No. 2. Pendamping pasien diminta menyampaikan salinan rujukan milik {NAMA_P1} di loket pendaftaran serta mencantumkan kontak {TELP_RUMAH}.
+---
+BERITA ACARA PENYERAHAN KENDARAAN DINAS
+Nomor: 024/205/Umum/XI/2026
+
+Pada hari ini diserahkan satu unit kendaraan operasional bernomor polisi {PLAT} kepada pengelola {NAMA_L1}, NIP {NIP}. Seluruh tanggung jawab pemeliharaan berkala atas kendaraan tersebut berada pada {NAMA_L1} sesuai ketentuan inventaris aset daerah.
+---
+Nomor: 973/619/Bapenda/XII/2026
+Perihal: Klarifikasi Objek Pajak Bumi dan Bangunan
+
+Sehubungan dengan pemutakhiran 2.150 SPPT tahun 2026, wajib pajak {NAMA_1} (NPWP {NPWP}, lahir di {TEMPAT_LAHIR}, {TGL_LAHIR}) dimohon memverifikasi luas bangunan pada {ALAMAT}. Konfirmasi atas nama {NAMA_1} diterima paling lambat 10 hari kerja melalui loket pajak atau {HP}.
+---
+Nomor: 460/704/Dinsos/XII/2026
+Perihal: Penetapan Penerima Bantuan Sosial Lansia
+
+Berdasarkan verifikasi terhadap 430 usulan kelurahan, ditetapkan Ibu {NAMA_BINTI} (TTL: {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}) yang tinggal di {ALAMAT} sebagai penerima bantuan tahap IV. Penyaluran dikoordinasikan oleh petugas sosial {NAMA_L}, NIP {NIP}.
+---
 PEMERINTAH DAERAH — DINAS KOMUNIKASI DAN INFORMATIKA
 Alamat Kantor: Jl. Pemuda Raya No. 1, Gedung A lantai 2
 Nomor: 555/120/Diskominfo/X/2026
@@ -156,3 +201,8 @@ Nomor: 005/412/Bappeda/XII/2026
 Perihal: Undangan Musyawarah Perencanaan Tahunan
 
 Dengan hormat, kami mengundang seluruh kepala perangkat daerah dan perwakilan kecamatan untuk menghadiri rapat sinkronisasi program kerja tahun anggaran 2027 di Aula Bappeda, Jl. Merdeka Timur No. 12. Rapat akan membahas 14 program prioritas infrastruktur dan target capaian pelayanan sebesar 95%.
+---
+Nomor: 045/188/Arsip/XII/2026
+Perihal: Pemberitahuan Digitalisasi Arsip Pelayanan
+
+Dalam rangka penataan 12.400 berkas layanan periode 2021–2025, Unit Kearsipan Daerah di Jl. Pemuda Raya No. 1, Gedung C, melaksanakan pemindaian berkala selama dua pekan. Layanan peminjaman dokumen fisik dibatasi maksimal 5 berkas per unit kerja per hari.

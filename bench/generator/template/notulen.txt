@@ -57,8 +57,28 @@ Catatan wawancara klarifikasi kartu JKN ganda: Peserta {NAMA_L} (NIK {NIK}) memb
 ---
 Rapat koordinasi persiapan layanan posko mudik dihadiri perwakilan 6 perangkat daerah. Penanggung jawab posko {NAMA_L} ({HP}) menugaskan unit patroli berpelat {PLAT} untuk siaga di simpang terminal. Petugas piket {NAMA_P} (NIP {NIP}) akan menyusun laporan harian jumlah pengunjung posko.
 ---
+Notulen rapat pelayanan adminduk dihadiri Kasi Pelayanan Ibu {NAMA_P1} (NIP {NIP}) dan operator SIAK Bapak {NAMA_L1}. Dalam pemaparan, {NAMA_L1} melaporkan 42 berkas cetak ulang KTP tertunda, sementara {NAMA_P1} meminta verifikasi selesai sebelum hari Jumat.
+---
+Catatan wawancara warga atas nama {NAMA_BIN}, lahir di {TEMPAT_LAHIR} tanggal {TGL_LAHIR} (NIK {NIK}). Narasumber menyampaikan surat domisili di {ALAMAT} diperlukan untuk pendaftaran sekolah. Petugas mencatat nomor telepon rumah {TELP_RUMAH} untuk pemberitahuan pengambilan.
+---
+Ringkasan tindak lanjut pengaduan layanan: Staf {NAMA_P1} menghubungi pelapor {NAMA_L} melalui telepon {TELP_RUMAH} terkait laporan kendaraan {PLAT}. Setelah konfirmasi lapangan, {NAMA_P1} meneruskan berita acara ke bidang ketertiban umum.
+---
+Notulen verifikasi data kepesertaan JKN: Diperiksa berkas atas nama {NAMA_BINTI} (TTL: {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}, nomor kartu JKN {JKN}). Hasil rapat menyepakati aktivasi ulang faskes sesuai domisili {ALAMAT} dalam 2 hari kerja.
+---
+Rapat evaluasi permohonan izin usaha mikro dipimpin oleh {NAMA_L1} (NIP {NIP}) bersama staf {NAMA_P}. Salah satu kasus yang dibahas adalah milik pemohon {NAMA_1} (NPWP {NPWP}); {NAMA_L1} menugaskan kunjungan ulang ke alamat {ALAMAT} dan menghubungi {NAMA_1} di {HP}.
+---
+Catatan wawancara klarifikasi ahli waris di Kantor Kecamatan, Jl. Pemuda Raya No. 1. Hadir pelapor {NAMA_BIN} (lahir di {TEMPAT_LAHIR}, {TGL_LAHIR}) dan saksi {NAMA_P}. Keduanya menandatangani daftar hadir serta mencantumkan kontak telepon rumah {TELP_RUMAH}.
+---
+Notulen rapat koordinasi aduan infrastruktur mencatat 185 laporan sepanjang bulan berjalan. Operator {NAMA_1} memaparkan laporan kebocoran pipa di {ALAMAT}, lalu {NAMA_1} diminta mengoordinasikan penjadwalan dengan PDAM dan menghubungi pelapor {NAMA_P} di {TELP_RUMAH}.
+---
+Ringkasan wawancara perekaman KTP elektronik: Pemohon {NAMA_BINTI} (tempat lahir {TEMPAT_LAHIR}, tanggal lahir {TGL_LAHIR}, NIK {NIK}) datang bersama pendamping {NAMA_L1}. Setelah berkas diverifikasi, {NAMA_L1} menerima tanda bukti perekaman dan kontak layanan {HP}.
+---
+Notulen rapat penertiban parkir liar dihadiri 11 peserta di Gedung Dinas Perhubungan, Jl. Merdeka Timur No. 12. Pengawas lapangan {NAMA_L1} melaporkan pelanggaran berulang kendaraan {PLAT}; tindak lanjut atas laporan {NAMA_L1} dijadwalkan bersama petugas {NAMA_P} (NIP {NIP}).
+---
 Notulen rapat bulanan evaluasi standar pelayanan: Total pengaduan yang masuk sepanjang bulan ini mencapai 1.380 laporan, meningkat 11% dibanding bulan sebelumnya. Tingkat penyelesaian tepat waktu tercatat 87% dengan rata-rata waktu tanggap 3,5 hari kerja. Target bulan depan adalah menekan tumpukan berkas di bawah 100 dokumen.
 ---
 Catatan rapat koordinasi pemeliharaan gedung pelayanan terpadu di Jl. Pemuda Raya No. 1. Perbaikan pendingin udara ruang tunggu dan penambahan 40 kursi pengunjung dijadwalkan pada akhir pekan pertama bulan depan. Seluruh bagian diminta mengamankan perangkat komputer sebelum pekerjaan dimulai.
 ---
 Ringkasan evaluasi survei indeks kepuasan masyarakat semester I tahun 2026 berdasarkan 2.450 kuesioner daring dan luring. Nilai rata-rata mencapai 88,2 dengan unsur kecepatan pelayanan memperoleh skor tertinggi dan ketersediaan lahan parkir memperoleh skor terendah. Rekomendasi perbaikan akan dibahas pada rapat anggaran triwulan berikutnya.
+---
+Notulen rapat penyusunan jadwal layanan keliling triwulan IV: Mobil layanan dijadwalkan beroperasi di 12 kecamatan secara bergiliran setiap hari Selasa dan Kamis. Kapasitas pelayanan ditargetkan 80 pemohon per lokasi dengan dukungan dua unit genset cadangan.

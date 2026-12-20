@@ -57,8 +57,28 @@ Ibu {NAMA_P} (NPWP {NPWP}, NIK {NIK}) mengeluhkan data perizinan reklame toko mi
 ---
 Saya {NAMA_L} melaporkan bau menyengat dari tempat pembuangan sampah sementara yang meluber hingga ke area pemukiman di {ALAMAT}. Pengangkutan sampah tampak terlambat hampir satu minggu terakhir. Diharapkan armada kebersihan segera diterjunkan ke lokasi tersebut.
 ---
+Pelapor {NAMA_BIN} (lahir di {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}) melaporkan penolakan berkas pengajuan kartu keluarga karena perbedaan ejaan nama ayah. Petugas loket meminta surat pernyataan baru tanpa menjelaskan format yang benar. Pelapor dapat dihubungi melalui telepon rumah {TELP_RUMAH}.
+---
+Kami melaporkan tetangga bernama {NAMA_L1} yang memarkir mobil bernomor polisi {PLAT} tepat di tikungan sempit dekat {ALAMAT}. Beberapa kali warga menegur {NAMA_L1} secara baik-baik, namun kendaraan tersebut tetap diparkir di lokasi yang sama setiap malam. Mohon penertiban dari dinas perhubungan.
+---
+Ibu {NAMA_BINTI}, kelahiran {TEMPAT_LAHIR} tanggal {TGL_LAHIR}, mengadukan kartu JKN {JKN} miliknya tidak terbaca di mesin pendaftaran poliklinik. Padahal status kepesertaan sesuai NIK {NIK} masih aktif. Keluarga berharap klarifikasi melalui telepon {TELP_RUMAH} atau {HP}.
+---
+Saya {NAMA_P1} menyampaikan keluhan atas pencatatan alamat domisili pada surat keterangan usaha di {ALAMAT}. Kemarin {NAMA_P1} sudah menyerahkan koreksi fotokopi KTP dan NPWP {NPWP}, tetapi dokumen perbaikan belum terbit hingga pekan ini.
+---
+Pengaduan disampaikan oleh {NAMA_1} mengenai sepeda motor berpelat {PLAT} yang kerap dipakai ugal-ugalan di depan puskesmas. Saksi di lokasi termasuk {NAMA_1} siap memberikan rekaman kamera pengawas apabila petugas menghubungi {TELP_RUMAH}.
+---
+Warga atas nama {NAMA_BIN} beralamat di {ALAMAT} mengeluhkan saluran air di depan rumahnya mampet akibat proyek galian kabel. Air kotor menggenangi halaman setiap hujan deras. Untuk survei lapangan, petugas dapat menghubungi telepon rumah {TELP_RUMAH}.
+---
+Keluarga pasien {NAMA_P1} (tempat/tgl lahir {TEMPAT_LAHIR}, {TGL_LAHIR}, NIK {NIK}) melaporkan antrean obat kronis di rumah sakit daerah yang mencapai lima jam. Hingga sore hari {NAMA_P1} belum menerima obat yang diresepkan dokter. Nomor kartu JKN pasien adalah {JKN}.
+---
+Bapak {NAMA_L1} selaku pemilik toko di {ALAMAT} melaporkan kendala pembayaran retribusi pasar secara daring. Bukti transfer telah dikirimkan oleh {NAMA_L1}, tetapi status tagihan NPWP {NPWP} belum berubah. Mohon konfirmasi ke {HP}.
+---
+Saya {NAMA_BINTI} melaporkan tiang penerangan jalan di sekitar {ALAMAT} yang berkedip dan mati total saat hujan. Kondisi gelap membahayakan pengendara motor seperti kejadian serempetan kendaraan {PLAT} kemarin malam. Mohon perbaikan segera.
+---
 Lampu penerangan jalan umum di sepanjang ruas jalan utama pasar daerah sudah padam selama hampir dua pekan. Kondisi gelap pada malam hari membuat pejalan kaki dan pengendara kesulitan melihat lubang di aspal. Mohon dinas perhubungan segera melakukan perbaikan.
 ---
 Antrean pengambilan nomor layanan di gedung pelayanan terpadu satu pintu pada hari Senin selalu membludak hingga ke area parkir. Sistem pendaftaran daring sering mengalami galat ketika diakses pada pagi hari. Kami menyarankan penambahan kapasitas server dan loket informasi.
 ---
 Drainase di sisi barat taman kota tersumbat oleh endapan lumpur dan sampah plastik sehingga menimbulkan genangan setiap kali hujan turun. Genangan air menutup jalur pedestrian dan mengganggu aktivitas warga yang berolahraga. Mohon pengerukan berkala sebelum puncak musim hujan.
+---
+Pelayanan informasi di papan pengumuman kantor kelurahan masih menampilkan jadwal lama tahun sebelumnya sehingga membingungkan pengunjung. Sebaiknya jadwal loket, daftar persyaratan, dan alur pengaduan diperbarui secara berkala agar mudah dibaca warga.

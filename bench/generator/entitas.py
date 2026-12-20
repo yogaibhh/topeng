@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import random
-import string
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
+import random
+import string
 
 from topeng.formats.nik import buat_nik
 from topeng.formats.wilayah import _muat_wilayah, _set_kecamatan, nama_wilayah
@@ -19,6 +19,8 @@ __all__ = [
     "buat_nama",
     "buat_alamat",
     "buat_nip",
+    "buat_tgl_lahir",
+    "buat_tempat_lahir",
 ]
 
 _DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -46,6 +48,58 @@ _PREFIX_HP = (
     "0877", "0878",
     "0881", "0882",
     "0895", "0896", "0897", "0898", "0899",
+)
+
+# Kode area PSTN (telepon rumah/kantor) Indonesia beserta rentang panjang nomor lokal.
+_KODE_AREA_TELEPON = (
+    ("021", 7, 8),
+    ("022", 7, 7),
+    ("024", 7, 7),
+    ("031", 7, 7),
+    ("061", 7, 7),
+    ("0274", 6, 7),
+    ("0341", 6, 7),
+    ("0361", 6, 7),
+    ("0411", 6, 7),
+    ("0541", 6, 7),
+    ("0711", 6, 7),
+    ("0751", 6, 7),
+)
+
+_NAMA_GANG = (
+    "Mawar",
+    "Melati",
+    "Kenanga",
+    "Flamboyan",
+    "Teratai",
+    "Kamboja",
+    "Dahlia",
+    "Anggrek",
+    "Seruni",
+    "Kemuning",
+    "Cemara",
+    "Beringin",
+    "Palem",
+    "Damar",
+    "Pandan",
+    "Delima",
+    "Rambutan",
+    "Nangka",
+)
+
+_NAMA_BULAN = (
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
 )
 
 _GELAR_DEPAN_LAKI = ("H.", "Dr.", "Ir.", "Drs.", "Prof. Dr.")
@@ -137,19 +191,33 @@ def buat_jkn(rng: random.Random) -> str:
     return f"000{ekor:010d}"
 
 
-def buat_plat(rng: random.Random) -> str:
-    """Buat nomor registrasi kendaraan bermotor (plat nomor) sintetis sesuai Perpol 7/2021."""
+def buat_plat(rng: random.Random, *, gaya: str = "standar") -> str:
+    """Buat plat nomor kendaraan sintetis (gaya 'standar' atau 'rapat_kecil')."""
+    if gaya not in ("standar", "rapat_kecil"):
+        raise ValueError(f"gaya plat tidak dikenal: {gaya!r}")
     wilayah = rng.choice(_KODE_PLAT)
     nomor = rng.randint(1, 9999)
     panjang_seri = rng.choice((1, 2, 2, 3, 3, 3))
     seri = "".join(rng.choice(string.ascii_uppercase) for _ in range(panjang_seri))
+    if gaya == "rapat_kecil":
+        return f"{wilayah}{nomor}{seri}".lower()
     return f"{wilayah} {nomor} {seri}"
 
 
 def buat_hp(rng: random.Random, gaya: str = "rapat") -> str:
-    """Buat nomor HP seluler Indonesia sintetis dalam gaya rapat/spasi/hubung/+62."""
-    if gaya not in ("rapat", "spasi", "hubung", "+62"):
+    """Buat nomor HP/telepon Indonesia sintetis (rapat/spasi/hubung/+62/telepon_rumah)."""
+    if gaya not in ("rapat", "spasi", "hubung", "+62", "telepon_rumah"):
         raise ValueError(f"gaya nomor HP tidak dikenal: {gaya!r}")
+
+    if gaya == "telepon_rumah":
+        kode_area, min_len, max_len = rng.choice(_KODE_AREA_TELEPON)
+        panjang_lokal = rng.randint(min_len, max_len)
+        digit_pertama = str(rng.randint(2, 9))
+        sisa = "".join(str(rng.randint(0, 9)) for _ in range(panjang_lokal - 1))
+        lokal = digit_pertama + sisa
+        if rng.choice((True, False)):
+            return f"{kode_area}-{lokal}"
+        return f"({kode_area}) {lokal}"
 
     prefix = rng.choice(_PREFIX_HP)
     total_digit = rng.choice((10, 11, 12, 12, 13))
@@ -170,6 +238,8 @@ def buat_nama(
     rng: random.Random,
     perempuan: bool | None = None,
     gelar: bool = False,
+    *,
+    bin_binti: bool = False,
 ) -> tuple[str, bool]:
     """Buat nama orang Indonesia sintetis beserta penanda jenis kelamin (nama, perempuan)."""
     is_perempuan = rng.choice((False, True)) if perempuan is None else perempuan
@@ -184,25 +254,48 @@ def buat_nama(
         gelar_depan_pool = _GELAR_DEPAN_LAKI
 
     while True:
-        jumlah_kata = rng.choices((1, 2, 3), weights=(5, 75, 20), k=1)[0]
-        depan = rng.choice(depan_pool)
-        if jumlah_kata == 1:
-            bagian = [depan]
-        elif jumlah_kata == 2:
-            belakang = rng.choice(belakang_pool)
-            while belakang == depan:
+        if bin_binti:
+            depan = rng.choice(depan_pool)
+            if rng.random() < 0.45:
                 belakang = rng.choice(belakang_pool)
-            bagian = [depan, belakang]
+                while belakang == depan:
+                    belakang = rng.choice(belakang_pool)
+                diri = f"{depan} {belakang}"
+            else:
+                diri = depan
+            ayah_depan = rng.choice(_muat_daftar("nama_depan_laki.txt"))
+            while ayah_depan == depan:
+                ayah_depan = rng.choice(_muat_daftar("nama_depan_laki.txt"))
+            if rng.random() < 0.4:
+                ayah_belakang = rng.choice(_muat_daftar("nama_belakang_laki.txt"))
+                while ayah_belakang in (depan, ayah_depan):
+                    ayah_belakang = rng.choice(_muat_daftar("nama_belakang_laki.txt"))
+                ayah = f"{ayah_depan} {ayah_belakang}"
+            else:
+                ayah = ayah_depan
+            penghubung = "binti" if is_perempuan else "bin"
+            nama_dasar = f"{diri} {penghubung} {ayah}"
         else:
-            tengah = rng.choice(depan_pool)
-            while tengah == depan:
-                tengah = rng.choice(depan_pool)
-            belakang = rng.choice(belakang_pool)
-            while belakang in (depan, tengah):
+            jumlah_kata = rng.choices((1, 2, 3), weights=(5, 75, 20), k=1)[0]
+            depan = rng.choice(depan_pool)
+            if jumlah_kata == 1:
+                bagian = [depan]
+            elif jumlah_kata == 2:
                 belakang = rng.choice(belakang_pool)
-            bagian = [depan, tengah, belakang]
+                while belakang == depan:
+                    belakang = rng.choice(belakang_pool)
+                bagian = [depan, belakang]
+            else:
+                tengah = rng.choice(depan_pool)
+                while tengah == depan:
+                    tengah = rng.choice(depan_pool)
+                belakang = rng.choice(belakang_pool)
+                while belakang in (depan, tengah):
+                    belakang = rng.choice(belakang_pool)
+                bagian = [depan, tengah, belakang]
 
-        nama_dasar = " ".join(bagian)
+            nama_dasar = " ".join(bagian)
+
         if nama_dasar.lower() not in _NAMA_TERLARANG:
             break
 
@@ -218,7 +311,13 @@ def buat_nama(
     return hasil, is_perempuan
 
 
-def buat_alamat(rng: random.Random, kode_kecamatan: str | None = None) -> str:
+def buat_alamat(
+    rng: random.Random,
+    kode_kecamatan: str | None = None,
+    *,
+    parsial: bool = False,
+    huruf_kecil: bool = False,
+) -> str:
     """Buat alamat sintetis dengan jalan karangan dan wilayah resmi dari wilayah.csv."""
     if kode_kecamatan is None:
         _, _, daftar_kec = _muat_wilayah()
@@ -228,7 +327,6 @@ def buat_alamat(rng: random.Random, kode_kecamatan: str | None = None) -> str:
             raise ValueError(f"kode kecamatan tidak dikenal: {kode_kecamatan!r}")
         kec = kode_kecamatan
 
-    jalan = rng.choice(_muat_daftar("nama_jalan.txt"))
     kelurahan = rng.choice(_muat_daftar("nama_kelurahan.txt"))
     nomor = rng.randint(1, 240)
     akhiran_no = rng.choice(("", "", "", "A", "B", "C"))
@@ -236,15 +334,38 @@ def buat_alamat(rng: random.Random, kode_kecamatan: str | None = None) -> str:
     rw = rng.randint(1, 12)
     label_kel = rng.choice(("Kel.", "Desa"))
 
-    nama_kec = nama_wilayah(kec)
-    nama_kab = nama_wilayah(kec[:4])
-    nama_prov = nama_wilayah(kec[:2])
+    if parsial:
+        if rng.random() < 0.65:
+            awalan_gang = rng.choice(("Gang", "Gg."))
+            jalan_pendek = f"{awalan_gang} {rng.choice(_NAMA_GANG)}"
+        else:
+            jalan_pendek = rng.choice(_muat_daftar("nama_jalan.txt"))
 
-    return (
-        f"{jalan} No. {nomor}{akhiran_no}, "
-        f"RT {rt:03d}/RW {rw:03d}, {label_kel} {kelurahan}, "
-        f"Kec. {nama_kec}, {nama_kab}, {nama_prov}"
-    )
+        gaya_rt = rng.choice(
+            (
+                f"RT {rt:02d}/{rw:02d}",
+                f"RT {rt:02d} RW {rw:02d}",
+                f"RT {rt:03d}/RW {rw:03d}",
+            )
+        )
+        no_str = f"No. {nomor}{akhiran_no}" if rng.choice((True, False)) else f"no {nomor}{akhiran_no}"
+        if rng.random() < 0.35:
+            nama_kec = nama_wilayah(kec)
+            hasil = f"{jalan_pendek} {no_str} {gaya_rt} {label_kel} {kelurahan}, Kec. {nama_kec}"
+        else:
+            hasil = f"{jalan_pendek} {no_str} {gaya_rt} {label_kel} {kelurahan}"
+    else:
+        jalan = rng.choice(_muat_daftar("nama_jalan.txt"))
+        nama_kec = nama_wilayah(kec)
+        nama_kab = nama_wilayah(kec[:4])
+        nama_prov = nama_wilayah(kec[:2])
+        hasil = (
+            f"{jalan} No. {nomor}{akhiran_no}, "
+            f"RT {rt:03d}/RW {rw:03d}, {label_kel} {kelurahan}, "
+            f"Kec. {nama_kec}, {nama_kab}, {nama_prov}"
+        )
+
+    return hasil.lower() if huruf_kecil else hasil
 
 
 _NIP_LAHIR_MIN = date(1966, 1, 1)
@@ -276,3 +397,36 @@ def buat_nip(
     if gaya == "spasi":
         return f"{bagian_lahir} {bagian_angkat} {kode_jk} {bagian_urut}"
     return f"{bagian_lahir}{bagian_angkat}{kode_jk}{bagian_urut}"
+
+
+_TGL_MIN = date(1950, 1, 1)
+_TGL_MAX = date(2006, 12, 31)
+_TGL_RENTANG = (_TGL_MAX - _TGL_MIN).days
+
+
+def buat_tgl_lahir(rng: random.Random, tanggal_lahir: date | None = None) -> str:
+    """Format tanggal lahir sintetis Indonesia (DD-MM-YYYY, DD/MM/YYYY, atau DD Bulan YYYY)."""
+    tgl = tanggal_lahir if tanggal_lahir is not None else _TGL_MIN + timedelta(days=rng.randint(0, _TGL_RENTANG))
+    gaya = rng.choice(("hubung", "garis_miring", "bulan_penuh"))
+    if gaya == "hubung":
+        return f"{tgl.day:02d}-{tgl.month:02d}-{tgl.year:04d}"
+    if gaya == "garis_miring":
+        return f"{tgl.day:02d}/{tgl.month:02d}/{tgl.year:04d}"
+    return f"{tgl.day} {_NAMA_BULAN[tgl.month - 1]} {tgl.year:04d}"
+
+
+def buat_tempat_lahir(rng: random.Random, kode_kecamatan: str | None = None) -> str:
+    """Hasilkan nama kota/kabupaten tempat lahir berdasarkan wilayah.csv."""
+    if kode_kecamatan is None:
+        _, _, daftar_kec = _muat_wilayah()
+        kec = rng.choice(daftar_kec)
+    else:
+        if kode_kecamatan not in _set_kecamatan():
+            raise ValueError(f"kode kecamatan tidak dikenal: {kode_kecamatan!r}")
+        kec = kode_kecamatan
+
+    kab = nama_wilayah(kec[:4]) or "Bandung"
+    for awalan in ("Kota Administrasi ", "Kabupaten Administrasi ", "Kota ", "Kabupaten "):
+        if kab.startswith(awalan):
+            return kab[len(awalan) :]
+    return kab
