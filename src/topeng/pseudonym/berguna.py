@@ -102,14 +102,38 @@ def _ikuti_huruf(baru: str, contoh: str) -> str:
     return baru
 
 
+def _huruf_kata(baru: str, contoh: str) -> str:
+    huruf = [c for c in contoh if c.isalpha()]
+    if not huruf:
+        return baru
+    if all(c.isupper() for c in huruf):
+        return baru.upper()
+    if all(c.islower() for c in huruf):
+        return baru.lower()
+    if contoh[:1].isupper() and all(c.islower() for c in huruf[1:]):
+        return baru[:1].upper() + baru[1:].lower()
+    # kapital acak ("wULandari"): salin pola huruf per posisi, ulangi pola terakhir
+    pola = [c.isupper() for c in contoh if c.isalpha()]
+    keluar, i = [], 0
+    for c in baru:
+        if c.isalpha():
+            keluar.append(c.upper() if pola[min(i, len(pola) - 1)] else c.lower())
+            i += 1
+        else:
+            keluar.append(c)
+    return "".join(keluar)
+
+
 def ikuti_huruf_kemunculan(samaran: str, asli: str) -> str:
-    """Samaran nama yang sama ditulis seperti kemunculan ini ("satria prakoso" -> huruf kecil semua)."""
-    huruf = [c for c in asli if c.isalpha()]
-    if huruf and all(c.isupper() for c in huruf):
-        return samaran.upper()
-    if huruf and all(c.islower() for c in huruf):
-        return samaran.lower()
-    return samaran
+    """Kapitalisasi samaran nama ditentukan penuh oleh kemunculan ini, kata per kata.
+
+    Bentuk asli yang berbeda ("Yulia Safitri", "yulia safitri", "YULIA SAFITRI") mendapat
+    bentuk samaran yang berbeda, sehingga kembalikan() memulihkan tiap kemunculan persis.
+    """
+    kata_s, kata_a = samaran.split(" "), asli.split(" ")
+    if len(kata_s) != len(kata_a):
+        return _huruf_kata(samaran, asli)
+    return " ".join(_huruf_kata(s, a) for s, a in zip(kata_s, kata_a))
 
 
 def samaran_nama(nama: str, rng: random.Random) -> str:

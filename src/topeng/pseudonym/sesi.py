@@ -36,6 +36,12 @@ def kata_dari(teks: str) -> set[str]:
     return {k.casefold() for k in _KATA.findall(teks)}
 
 
+def _kata_nama(nama: str) -> set[str]:
+    """Kata inti nama: tanpa gelar (berakhir titik) dan bin/binti, yang memang dipertahankan samaran."""
+    inti = [k.rstrip(",") for k in nama.split() if not k.rstrip(",").endswith(".")]
+    return {k.casefold() for k in inti if k.casefold() not in {"bin", "binti"}}
+
+
 class PetaSesi:
     def __init__(self) -> None:
         self._ke_samaran: dict[tuple[EntityType, str], str] = {}
@@ -56,11 +62,15 @@ class PetaSesi:
             if kata_dari(s) <= baru and re.search(r"(?<!\w)" + re.escape(s) + r"(?!\w)", teks, re.IGNORECASE):
                 self.bentrok.add(s)
 
-    def _boleh(self, s: str, jenis: EntityType) -> bool:
+    def _boleh(self, s: str, jenis: EntityType, nilai: str) -> bool:
         if s in self._ke_asli or kunci(s, jenis) in self._asli_dilihat:
             return False
         kata = kata_dari(s)
-        return not (kata and kata <= self.kata_dilihat)
+        if kata and kata <= self.kata_dilihat:
+            return False
+        if jenis is EntityType.NAMA and _kata_nama(s) & _kata_nama(nilai):
+            return False  # "Hana Yulia" untuk "Yulia Safitri" masih membuka sebagian nama asli
+        return True
 
     def samaran_untuk(self, nilai: str, jenis: EntityType, buat: Pembuat, *, percobaan: int = 50) -> str:
         """Samaran yang sudah ada, atau buat baru yang tidak bentrok dengan samaran, nilai asli, atau teks biasa."""
@@ -71,7 +81,7 @@ class PetaSesi:
         self._asli_dilihat.add(kunci(nilai, jenis))
         for _ in range(percobaan):
             s = buat(jenis, nilai)
-            if self._boleh(s, jenis):
+            if self._boleh(s, jenis, nilai):
                 break
         else:
             raise ValueError(f"tidak bisa membuat samaran unik untuk {jenis.value}")

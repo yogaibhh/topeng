@@ -126,6 +126,22 @@ def test_nama_sama_beda_kapital_dikembalikan_persis():
     assert kembalikan(hasil, sesi) == teks
 
 
+def test_bentuk_pertama_huruf_kecil_lalu_title_dikembalikan_persis():
+    """Kasus tugas-33/pengaduan-010: 'yulia safitri' lalu 'Yulia Safitri', plus kapital acak 'yULIa SAFitri'."""
+    import re
+
+    teks = "Saya yulia safitri lapor. Ttd Yulia Safitri. Ditulis juga yULIa SAFitri."
+    spans = [Span(5, 18, E.NAMA), Span(30, 43, E.NAMA), Span(58, 71, E.NAMA)]
+    for seed in range(30):
+        sesi = PetaSesi()
+        hasil = terapkan(teks, spans, sesi, BERGUNA, rng=random.Random(seed), hari_ini=HARI_INI)
+        kata = {k.casefold() for k in re.findall(r"\w+", hasil)}
+        assert not kata & {"yulia", "safitri"}, hasil  # tidak ada kata nama asli
+        samaran = [hasil[5:].split(" lapor")[0], hasil.split("Ttd ")[1].split(".")[0], hasil.split("juga ")[1][:-1]]
+        assert len({s.casefold() for s in samaran}) == 1  # satu orang, satu samaran
+        assert kembalikan(hasil, sesi) == teks, hasil
+
+
 def test_kata_setelah_binti_nama_laki_laki():
     from topeng.pseudonym.berguna import _daftar
 

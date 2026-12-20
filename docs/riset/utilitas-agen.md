@@ -20,7 +20,7 @@
 ## Klien LLM lain & perkiraan biaya API berbayar
 
 - **Ollama lokal:** tidak terpasang / tidak berjalan di laptop ini (`ollama` tidak ditemukan), sehingga hanya `OracleKlien` yang dijalankan. Kelas `OllamaKlien` sudah siap pakai di `bench/agen/klien.py`.
-- **Perkiraan beban 50 tugas × 3 mode (150 panggilan):** 314,934 karakter input (~89,981 token input pada rasio ~3,5 kar/token) + ~9,000 token output (~60 token/jawaban).
+- **Perkiraan beban 50 tugas × 3 mode (150 panggilan):** 314,905 karakter input (~89,973 token input pada rasio ~3,5 kar/token) + ~9,000 token output (~60 token/jawaban).
   - Kelas kecil/cepat (mis. Claude Haiku / GPT-4o-mini / Gemini Flash): perkiraan **~USD $0.0337** (ilustratif; cek tarif resmi penyedia sebelum berjalan).
   - Kelas menengah (mis. Claude Sonnet / GPT-4o): perkiraan **~USD $0.4049** (ilustratif; cek tarif resmi penyedia sebelum berjalan).
 - Tidak ada panggilan API berbayar yang dijalankan; `PaidAPIKlien` dinonaktifkan secara bawaan.
@@ -50,7 +50,7 @@
 ## Temuan audit penyamaran & keterbatasan
 
 - **Kebocoran nilai asli pada teks tersamar (50 tugas × 2 mode):** 0 kasus.
-- **Uji `kembalikan()` ke teks asli:** mode `kotak` berbeda kapitalisasi saja pada 13 dokumen (0 perbedaan substantif); mode `berguna` berbeda pada 8 dokumen (0 perbedaan substantif).
+- **Uji `kembalikan()` ke teks asli:** mode `kotak` berbeda kapitalisasi saja pada 13 dokumen (0 perbedaan substantif); mode `berguna` berbeda pada 0 dokumen (0 perbedaan substantif).
   - **Kapitalisasi di samaran kotak:** bila nama yang sama muncul dengan kapitalisasi berbeda dalam satu sesi (mis. `Satria Prakoso` dan `satria prakoso` pada `surat-115`), keduanya mendapat label yang sama (`WARGA_1`) supaya agen tahu itu satu orang; akibatnya `kembalikan()` memulihkan kemunculan kedua dengan kapitalisasi kemunculan pertama. Samaran berguna untuk nama mengikuti kapitalisasi tiap kemunculan dan dikembalikan persis (diperbaiki di `topeng.pseudonym`).
 - **Coreference nama lengkap vs panggilan 1 kata (`orang_unik`):** 3 dari 10 tugas `orang_unik` memuat dokumen dengan sebutan lengkap diikuti panggilan 1 kata (mis. `Astuti Indriani` lalu `Astuti`). Karena `PetaSesi` membuat kunci terpisah untuk string berbeda, baik mode `kotak` (`WARGA_1` vs `WARGA_2`) maupun `berguna` (dua nama palsu terpisah) kehilangan tautan identitas tersebut dan menghitung berlebih (+1 orang).
 - **Diperbaiki setelah putaran pertama uji ini:** (1) samaran nama 1 kata bertabrakan dengan teks biasa (`Jl. Ahmad Dahlan` menjadi `Jl. Yudi Dahlan` saat `kembalikan()`); samaran baru kini tidak memakai kata dari teks biasa sesi, dan samaran lama yang belakangan muncul di teks biasa ditandai `bentrok` dengan peringatan. (2) Kata sesudah `bin`/`binti` kini diambil dari nama laki-laki.
