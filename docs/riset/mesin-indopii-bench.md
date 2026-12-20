@@ -8,13 +8,13 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun).
 | Mesin | Dok. bocor | Recall total | Salah deteksi (span) | Kalimat bersih tersentuh | ms/kalimat |
 | --- | --- | --- | --- | --- | --- |
 | kawalLM 0.4.0 | 380/390 | 448/1781 (25%) | 22 | 7/86 | 0.1 |
-| IndoPII Mini (aturan saja) | 340/390 | 740/1781 (42%) | 7 | 2/86 | 0.2 |
-| IndoPII Mini (aturan+model) | 87/390 | 1653/1781 (93%) | 112 | 18/86 | 7.4 |
-| Redakta PDP 278M (ONNX int8) | 135/390 | 1560/1781 (88%) | 282 | 22/86 | 32.8 |
-| Presidio bawaan (en) | 302/390 | 1044/1781 (59%) | 3219 | 85/86 | 25.7 |
-| topeng: kawalLM + IndoPII Mini | 87/390 | 1655/1781 (93%) | 88 | 12/86 | 7.5 |
-| topeng: kawalLM + IndoPII Mini + rapikan kapital | 87/390 | 1655/1781 (93%) | 89 | 12/86 | 7.7 |
-| topeng: kawalLM + IndoPII Mini + Redakta | 34/390 | 1735/1781 (97%) | 172 | 19/86 | 44.4 |
+| IndoPII Mini (aturan saja) | 340/390 | 740/1781 (42%) | 7 | 2/86 | 0.3 |
+| IndoPII Mini (aturan+model) | 87/390 | 1653/1781 (93%) | 112 | 18/86 | 8.3 |
+| Redakta PDP 278M (ONNX int8) | 135/390 | 1560/1781 (88%) | 282 | 22/86 | 34.2 |
+| Presidio bawaan (en) | 302/390 | 1044/1781 (59%) | 3219 | 85/86 | 27.7 |
+| topeng: kawalLM + IndoPII Mini | 87/390 | 1655/1781 (93%) | 88 | 12/86 | 7.9 |
+| topeng: kawalLM + IndoPII Mini + rapikan kapital | 87/390 | 1655/1781 (93%) | 89 | 12/86 | 8.1 |
+| topeng: kawalLM + IndoPII Mini + Redakta | 34/390 | 1735/1781 (97%) | 172 | 19/86 | 48.9 |
 
 ## Recall per jenis
 

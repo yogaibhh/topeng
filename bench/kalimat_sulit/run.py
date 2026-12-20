@@ -7,8 +7,9 @@ topeng.merge sebagai pratinjau gerbang.
 Kriteria tertangkap: semua karakter huruf/angka di entitas emas tertutup oleh span
 prediksi, apa pun labelnya (sisa yang tidak tertutup = bocor).
 
-Butuh: onnxruntime, "tokenizers<1" (API 1.0 tidak kompatibel dengan IndoPII Mini dan skrip ini),
-presidio-analyzer + spaCy en_core_web_lg (opsional; dilewati kalau belum ada).
+Butuh: pip install -e ".[semua,bench]" (tokenizers<1 ikut terpasang lewat extra `ner`),
+plus spaCy en_core_web_lg untuk Presidio (opsional; dilewati kalau belum ada).
+Mesin IndoPII Mini dan Redakta memakai adaptor pustaka di topeng.detectors.
 
 Jalankan dari akar repo:
     uv run python bench/kalimat_sulit/run.py --models C:/Users/ASUS/orca/models
@@ -18,13 +19,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-
-import numpy as np
 
 HERE = Path(__file__).parent
 
@@ -51,56 +49,30 @@ class KawalLM:
 
 
 class IndoPII:
-    def __init__(self, models, with_model):
-        sys.path.insert(0, str(Path(models) / "indopii-mini"))
-        import indopii
+    """Keluaran mentah (semua label IndoPII) dari adaptor pustaka topeng.detectors.indopii."""
 
-        path = str(Path(models) / "indopii-mini")
-        self._d = indopii.Detector(model=path if with_model else None)
+    def __init__(self, models, with_model):
+        from topeng.detectors.indopii import IndoPIIDetector
+
+        self.det = IndoPIIDetector(Path(models) / "indopii-mini", pakai_model=with_model)
         self.name = "IndoPII Mini (aturan+model)" if with_model else "IndoPII Mini (aturan saja)"
 
     def __call__(self, text):
-        return [Pred(e.start, e.end, e.label) for e in self._d.detect(text)]
+        return [Pred(s, e, label) for label, s, e in self.det.detect_mentah(text)]
 
 
 class Redakta:
+    """Keluaran mentah (semua label Redakta) dari adaptor pustaka topeng.detectors.redakta."""
+
     name = "Redakta PDP 278M (ONNX int8)"
 
     def __init__(self, models):
-        import onnxruntime as ort
-        from tokenizers import Tokenizer
+        from topeng.detectors.redakta import RedaktaDetector
 
-        root = Path(models) / "redakta-pdp-278m"
-        cfg = json.loads((root / "onnx" / "config.json").read_text(encoding="utf-8"))
-        self.id2label = {int(k): v for k, v in cfg["id2label"].items()}
-        self.tok = Tokenizer.from_file(str(root / "onnx" / "tokenizer.json"))
-        self.tok.enable_truncation(512)
-        self.sess = ort.InferenceSession(str(root / "onnx" / "model_int8.onnx"), providers=["CPUExecutionProvider"])
-        self.inputs = {i.name for i in self.sess.get_inputs()}
+        self.det = RedaktaDetector(Path(models) / "redakta-pdp-278m")
 
     def __call__(self, text):
-        enc = self.tok.encode(text)
-        feed = {"input_ids": np.array([enc.ids], dtype=np.int64),
-                "attention_mask": np.array([enc.attention_mask], dtype=np.int64)}
-        if "token_type_ids" in self.inputs:
-            feed["token_type_ids"] = np.zeros_like(feed["input_ids"])
-        logits = self.sess.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0][0]
-        labels = [self.id2label[int(i)] for i in logits.argmax(-1)]
-        preds: list[Pred] = []
-        cur: Pred | None = None
-        for (s, e), lab in zip(enc.offsets, labels):
-            if s == e:  # token khusus
-                continue
-            if lab == "O":
-                cur = None
-                continue
-            tag, _, ent = lab.partition("-") if "-" in lab else ("B", "", lab)
-            if cur is not None and cur.label == ent and (tag == "I" or s <= cur.end + 1):
-                cur.end = e
-            else:
-                cur = Pred(s, e, ent)
-                preds.append(cur)
-        return preds
+        return [Pred(s, e, label) for label, s, e in self.det.detect_mentah(text)]
 
 
 class Presidio:
@@ -121,43 +93,31 @@ class Presidio:
 
 
 class GabunganSamaran:
-    """Pratinjau gerbang: kawalLM untuk nomor + IndoPII Mini (model) untuk nama/alamat, ditengahi topeng.merge."""
+    """Gerbang Topeng: adaptor pustaka (kawalLM + IndoPII Mini [+ Redakta]) ditengahi topeng.merge.gabung.
+
+    Sama dengan topeng.detectors.rangkaian("cepat" | "teliti").
+    """
 
     name = "topeng: kawalLM + IndoPII Mini"
-
-    PETA = {"NAME": "NAMA", "ADDRESS": "ALAMAT", "NIK": "NIK", "NPWP": "NPWP", "BPJS": "JKN",
-            "PLATE": "PLAT", "PHONE": "HP", "NIP": "NIP"}
-
-    PETA_REDAKTA = {"NAMA": "NAMA", "ALAMAT": "ALAMAT", "NIK": "NIK", "NIP": "NIP", "NO_HP": "HP", "NPWP": "NPWP"}
 
     def __init__(self, models, indopii_model, praproses=False, redakta_model=None):
         from topeng.detectors.kawallm import KawalLMDetector
 
-        self.k = KawalLMDetector()
-        self.i = indopii_model
-        self.r = redakta_model
-        self.praproses = praproses
+        self.detektor = [KawalLMDetector(), indopii_model.det]
         if redakta_model is not None:
+            self.detektor.append(redakta_model.det)
             self.name = "topeng: kawalLM + IndoPII Mini + Redakta"
+        self.praproses = praproses
         if praproses:
             self.name += " + rapikan kapital"
 
     def __call__(self, text):
         from topeng.merge import gabung
         from topeng.praproses import rapikan_kapital
-        from topeng.types import EntityType, Span
 
         if self.praproses:
             text = rapikan_kapital(text)  # panjang tetap, span berlaku untuk teks asli
-
-        dari_indopii = [Span(p.start, p.end, EntityType(self.PETA[p.label]), 0.8, "indopii")
-                        for p in self.i(text) if p.label in self.PETA]
-        dari_redakta = []
-        if self.r is not None:
-            dari_redakta = [Span(p.start, p.end, EntityType(self.PETA_REDAKTA[p.label]), 0.8, "redakta")
-                            for p in self.r(text) if p.label in self.PETA_REDAKTA]
-        return [Pred(s.start, s.end, s.type.value)
-                for s in gabung(self.k.detect(text), dari_indopii, dari_redakta)]
+        return [Pred(s.start, s.end, s.type.value) for s in gabung(*(d.detect(text) for d in self.detektor))]
 
 
 # ---------- skor ----------

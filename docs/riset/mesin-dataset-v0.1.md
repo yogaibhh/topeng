@@ -9,12 +9,12 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun).
 | --- | --- | --- | --- | --- | --- |
 | kawalLM 0.4.0 | 526/526 | 868/2005 (43%) | 26 | 4/74 | 0.1 |
 | IndoPII Mini (aturan saja) | 501/526 | 921/2005 (46%) | 27 | 4/74 | 0.2 |
-| IndoPII Mini (aturan+model) | 151/526 | 1838/2005 (92%) | 41 | 4/74 | 5.9 |
-| Redakta PDP 278M (ONNX int8) | 242/526 | 1697/2005 (85%) | 126 | 12/74 | 23.4 |
-| Presidio bawaan (en) | 425/526 | 1299/2005 (65%) | 2911 | 74/74 | 19.3 |
-| topeng: kawalLM + IndoPII Mini | 147/526 | 1843/2005 (92%) | 11 | 0/74 | 5.5 |
-| topeng: kawalLM + IndoPII Mini + rapikan kapital | 139/526 | 1851/2005 (92%) | 10 | 0/74 | 5.8 |
-| topeng: kawalLM + IndoPII Mini + Redakta | 21/526 | 1984/2005 (99%) | 26 | 2/74 | 32.6 |
+| IndoPII Mini (aturan+model) | 151/526 | 1838/2005 (92%) | 41 | 4/74 | 6.8 |
+| Redakta PDP 278M (ONNX int8) | 242/526 | 1697/2005 (85%) | 126 | 12/74 | 28.3 |
+| Presidio bawaan (en) | 425/526 | 1299/2005 (65%) | 2911 | 74/74 | 24.0 |
+| topeng: kawalLM + IndoPII Mini | 147/526 | 1843/2005 (92%) | 11 | 0/74 | 6.3 |
+| topeng: kawalLM + IndoPII Mini + rapikan kapital | 139/526 | 1851/2005 (92%) | 10 | 0/74 | 6.6 |
+| topeng: kawalLM + IndoPII Mini + Redakta | 21/526 | 1984/2005 (99%) | 26 | 2/74 | 34.0 |
 
 ## Recall per jenis
 

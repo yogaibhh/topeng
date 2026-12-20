@@ -9,12 +9,12 @@ Tertangkap = semua huruf/angka entitas tertutup deteksi (label apa pun). 20 kali
 | --- | --- | --- | --- | --- | --- |
 | kawalLM 0.4.0 | 17/17 | 12/40 (30%) | 0 | 0/3 | 0.1 |
 | IndoPII Mini (aturan saja) | 15/17 | 15/40 (38%) | 2 | 0/3 | 0.1 |
-| IndoPII Mini (aturan+model) | 4/17 | 36/40 (90%) | 2 | 0/3 | 3.1 |
-| Redakta PDP 278M (ONNX int8) | 6/17 | 33/40 (82%) | 1 | 0/3 | 11.0 |
-| Presidio bawaan (en) | 10/17 | 26/40 (65%) | 42 | 3/3 | 11.6 |
-| topeng: kawalLM + IndoPII Mini | 3/17 | 37/40 (92%) | 0 | 0/3 | 3.1 |
-| topeng: kawalLM + IndoPII Mini + rapikan kapital | 3/17 | 37/40 (92%) | 0 | 0/3 | 2.9 |
-| topeng: kawalLM + IndoPII Mini + Redakta | 1/17 | 39/40 (98%) | 0 | 0/3 | 14.6 |
+| IndoPII Mini (aturan+model) | 4/17 | 36/40 (90%) | 2 | 0/3 | 3.7 |
+| Redakta PDP 278M (ONNX int8) | 6/17 | 33/40 (82%) | 1 | 0/3 | 12.4 |
+| Presidio bawaan (en) | 10/17 | 26/40 (65%) | 42 | 3/3 | 13.1 |
+| topeng: kawalLM + IndoPII Mini | 3/17 | 37/40 (92%) | 0 | 0/3 | 3.4 |
+| topeng: kawalLM + IndoPII Mini + rapikan kapital | 3/17 | 37/40 (92%) | 0 | 0/3 | 3.3 |
+| topeng: kawalLM + IndoPII Mini + Redakta | 1/17 | 39/40 (98%) | 0 | 0/3 | 16.9 |
 
 ## Recall per jenis
 
