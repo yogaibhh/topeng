@@ -7,8 +7,8 @@ import string
 from functools import lru_cache
 from pathlib import Path
 
-from samaran.formats.nik import buat_nik
-from samaran.formats.wilayah import _muat_wilayah, _set_kecamatan, nama_wilayah
+from topeng.formats.nik import buat_nik
+from topeng.formats.wilayah import _muat_wilayah, _set_kecamatan, nama_wilayah
 
 __all__ = [
     "buat_npwp",

@@ -9,12 +9,12 @@ import random
 from collections.abc import Sequence
 from datetime import date
 
-from samaran.audit import LogAudit
-from samaran.detectors import Detector
-from samaran.merge import gabung
-from samaran.policy import Kebijakan, Mode
-from samaran.pseudonym import PetaSesi, kembalikan, terapkan
-from samaran.types import Span
+from topeng.audit import LogAudit
+from topeng.detectors import Detector
+from topeng.merge import gabung
+from topeng.policy import Kebijakan, Mode
+from topeng.pseudonym import PetaSesi, kembalikan, terapkan
+from topeng.types import Span
 
 
 class Gerbang:

@@ -15,8 +15,8 @@ from datetime import date, timedelta
 from functools import cache
 from importlib import resources
 
-from samaran.formats import kecamatan_di, parse_nik, semua_kecamatan
-from samaran.formats import buat_nik as _buat_nik
+from topeng.formats import kecamatan_di, parse_nik, semua_kecamatan
+from topeng.formats import buat_nik as _buat_nik
 
 # (umur minimum, umur maksimum) inklusif; 60+ dibatasi 99 supaya abad di NIK tidak ambigu
 KELOMPOK_UMUR: tuple[tuple[int, int], ...] = ((0, 17), (18, 29), (30, 44), (45, 59), (60, 99))
@@ -78,7 +78,7 @@ def format_seperti(digit_baru: str, asli: str) -> str:
 
 @cache
 def _daftar(nama_file: str) -> tuple[str, ...]:
-    teks = resources.files("samaran.pseudonym").joinpath("data", nama_file).read_text(encoding="utf-8")
+    teks = resources.files("topeng.pseudonym").joinpath("data", nama_file).read_text(encoding="utf-8")
     return tuple(b.strip() for b in teks.splitlines() if b.strip() and not b.startswith("#"))
 
 

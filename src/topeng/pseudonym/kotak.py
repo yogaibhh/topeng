@@ -7,10 +7,10 @@ import re
 from collections import Counter
 from datetime import date
 
-from samaran.policy import Kebijakan, Mode
-from samaran.pseudonym import berguna
-from samaran.pseudonym.sesi import PetaSesi
-from samaran.types import EntityType, Span
+from topeng.policy import Kebijakan, Mode
+from topeng.pseudonym import berguna
+from topeng.pseudonym.sesi import PetaSesi
+from topeng.types import EntityType, Span
 
 LABEL: dict[EntityType, str] = {
     EntityType.NIK: "NIK",

@@ -1,11 +1,11 @@
-"""Pengujian modul samaran.formats.nik."""
+"""Pengujian modul topeng.formats.nik."""
 
 from datetime import date
 import random
 
 import pytest
 
-from samaran.formats.nik import NikInfo, buat_nik, normalisasi_angka, parse_nik
+from topeng.formats.nik import NikInfo, buat_nik, normalisasi_angka, parse_nik
 
 
 def test_round_trip_1000_seed() -> None:

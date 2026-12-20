@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-- **Berkas:** `src/samaran/formats/data/wilayah.csv`
+- **Berkas:** `src/topeng/formats/data/wilayah.csv`
 - **Isi:** 7.837 baris data (+ 1 baris header `kode,nama`), terdiri atas:
   - 38 provinsi (kode 2 digit)
   - 514 kabupaten/kota (kode 4 digit: 416 kabupaten + 98 kota)

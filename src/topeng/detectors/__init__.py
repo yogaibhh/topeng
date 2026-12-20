@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from samaran.types import Span
+from topeng.types import Span
 
 
 class Detector(Protocol):

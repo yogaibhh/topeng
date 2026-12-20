@@ -1,6 +1,6 @@
-"""Pengujian modul samaran.formats.wilayah."""
+"""Pengujian modul topeng.formats.wilayah."""
 
-from samaran.formats.wilayah import kecamatan_di, nama_wilayah, semua_kecamatan
+from topeng.formats.wilayah import kecamatan_di, nama_wilayah, semua_kecamatan
 
 
 def test_nama_wilayah_tingkat_provinsi_kabupaten_kecamatan() -> None:
