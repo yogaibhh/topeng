@@ -414,17 +414,20 @@ def tulis_laporan(
             )
     if audit["gagal_pulih_kotak"]:
         L.append(
-            "  - **Normalisasi kapitalisasi di `PetaSesi`:** bila nama yang sama muncul dua kali dengan kapitalisasi berbeda "
-            "dalam satu sesi (mis. `Satria Prakoso` dan `satria prakoso` pada `surat-115`), `PetaSesi._ke_asli` hanya menyimpan bentuk pertama, "
-            "sehingga `kembalikan()` memulihkan teks yang identik secara *case-insensitive* tetapi berbeda huruf besar/kecil pada kemunculan kedua."
+            "  - **Kapitalisasi di samaran kotak:** bila nama yang sama muncul dengan kapitalisasi berbeda dalam satu sesi "
+            "(mis. `Satria Prakoso` dan `satria prakoso` pada `surat-115`), keduanya mendapat label yang sama (`WARGA_1`) "
+            "supaya agen tahu itu satu orang; akibatnya `kembalikan()` memulihkan kemunculan kedua dengan kapitalisasi kemunculan pertama. "
+            "Samaran berguna untuk nama mengikuti kapitalisasi tiap kemunculan dan dikembalikan persis (diperbaiki di `topeng.pseudonym`)."
         )
     L += [
         "- **Coreference nama lengkap vs panggilan 1 kata (`orang_unik`):** 3 dari 10 tugas `orang_unik` memuat dokumen "
         "dengan sebutan lengkap diikuti panggilan 1 kata (mis. `Astuti Indriani` lalu `Astuti`). Karena `PetaSesi` membuat "
         "kunci terpisah untuk string berbeda, baik mode `kotak` (`WARGA_1` vs `WARGA_2`) maupun `berguna` (dua nama palsu terpisah) "
         "kehilangan tautan identitas tersebut dan menghitung berlebih (+1 orang).",
-        "- **Gender nama ayah pada pola `binti` (`topeng.pseudonym.berguna.samaran_nama`):** kata sesudah `binti` diambil dari daftar "
-        "nama belakang perempuan alih-alih nama laki-laki.",
+        "- **Diperbaiki setelah putaran pertama uji ini:** (1) samaran nama 1 kata bertabrakan dengan teks biasa "
+        "(`Jl. Ahmad Dahlan` menjadi `Jl. Yudi Dahlan` saat `kembalikan()`); samaran baru kini tidak memakai kata dari teks biasa "
+        "sesi, dan samaran lama yang belakangan muncul di teks biasa ditandai `bentrok` dengan peringatan. (2) Kata sesudah "
+        "`bin`/`binti` kini diambil dari nama laki-laki.",
         "- **`OracleKlien` adalah batas atas terprogram, bukan LLM nyata:** akurasi LLM nyata kemungkinan lebih rendah dari Oracle "
         "karena LLM dapat salah menghitung umur dari digit DDMMYY atau gagal menjumlahkan banyak dokumen. Evaluasi dengan LLM lokal/berbayar tetap diperlukan.",
         "- **Evaluasi memakai label emas:** mengukur efek penyamaran murni; pada pemakaian nyata, galat detektor juga akan memengaruhi utilitas.",
