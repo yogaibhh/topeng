@@ -1,0 +1,64 @@
+# Template genre: wa (chat WhatsApp warga ke petugas pelayanan publik)
+# Pemisah antar template: baris "---"
+# Slot valid: {NAMA}, {NAMA_P}, {NAMA_L}, {NIK}, {NPWP}, {JKN}, {PLAT}, {HP}, {ALAMAT}, {NIP}
+# 30 template (27 berslot, 3 bersih tanpa slot = 10%)
+
+permisi pak, sy {NAMA} mau cek status pengajuan kk baru, nik sy {NIK} mohon dibantu ya
+---
+selamat pagi min, ibu saya {NAMA_P} belum terima kartu bpjs nya. nomor jkn {JKN}, hp yang bisa dihubungi {HP} terima kasih
+---
+halo bu, ini {NAMA_L} dari {ALAMAT}. mau lapor surat pindah saya sudah 2 minggu blm keluar, nik {NIK}
+---
+siang pak, sy mau tanya berkas bantuan pendidikan utk anak sy a.n. {NAMA_P}. nik nya {NIK}, nomor wa aktif {HP}. makasih sebelumnya
+---
+assalamualaikum min, tolong cek npwp {NPWP} atas nama {NAMA} kok di sistem belum padan ya? nomor hp sy {HP}
+---
+pagi bu, mobil tetangga plat {PLAT} parkir nutupin gang terus dr semalam. lokasi di {ALAMAT}, tolong ditertibkan ya
+---
+permisi admin, sy {NAMA_L} nip {NIP} mau konsultasi pembaruan data keluarga di sistem kepegawaian. no hp saya {HP}
+---
+halo pak, kartu kis ayah sy {NAMA_L} nomor {JKN} statusnya nonaktif padahal iuran lancar. nik beliau {NIK}, mohon dicek
+---
+mbak, sy {NAMA_P} mau ambil surat keterangan domisili besok pagi. alamat sy di {ALAMAT}, kl sudah siap kabari ke {HP} ya
+---
+selamat sore min, ada kendaraan {PLAT} buang sampah sembarangan di dekat jembatan. pelapor {NAMA}, bisa dihubungi di {HP}
+---
+pak, berkas akta kelahiran atas nama {NAMA_P} sudah sy upload kemarin. nik orang tua {NIK}, tolong dicek apakah sudah masuk antrean
+---
+halo min, saya {NAMA_L} mau daftar layanan jemput bola perekaman ktp buat nenek sy {NAMA_P} di {ALAMAT}. nomor wa sy {HP}
+---
+permisi bu, ini {NAMA}. sy lupa password portal pajak daerah, npwp sy {NPWP} dan nik {NIK}. gimana cara resetnya ya?
+---
+siang admin, kemarin yg datang ke loket 3 itu {NAMA_L} bawa berkas mutasi. katanya disuruh kirim ulang nomor jkn {JKN} lewat wa ini
+---
+kak, tolong bantu cek status rujukan faskes untuk {NAMA_P} dengan nomor kartu {JKN}. kami tinggal di {ALAMAT}
+---
+selamat pagi pak, saya {NAMA_P} mau konfirmasi jadwal verifikasi lapangan untuk izin usaha mikro. npwp {NPWP}, alamat usaha di {ALAMAT}, hp {HP}
+---
+min, tadi sy sudah bayar retribusi tp kuitansi blm masuk email. atas nama {NAMA_L}, nik {NIK}, wa sy {HP} ya
+---
+permisi pak, mau lapor motor {PLAT} sering parkir di trotoar depan puskesmas. kalau butuh foto bukti bisa hubungi {NAMA} di {HP}
+---
+bu, apakah surat keterangan usaha punya {NAMA_P} sudah ditandatangani lurah? kemarin sy titip di loket sama nik {NIK}
+---
+halo admin, sy {NAMA_L} mau update alamat ktp ke {ALAMAT}. data lama nik {NIK}, nomor hp {HP} makasih banyak
+---
+pagi kak, mau tanya pengaktifan kembali bpjs pbi untuk {NAMA}. nomor kartu jkn {JKN}, nik {NIK}, domisili {ALAMAT}
+---
+selamat siang bu, ini {NAMA_P} dari dinas pendidikan, nip {NIP}. mau koordinasi sinkronisasi data pegawai, mohon hubungi balik ke {HP}
+---
+min, berkas surat ahli waris keluarga {NAMA_L} kurang fotokopi npwp. ini sy kirim nomornya {NPWP}, kalau ada kekurangan lagi kabari ke {HP}
+---
+pak, sy sudah antre dari jam 7 tp nomor panggil blm keluar. nama {NAMA_P}, nik {NIK}, keperluan cetak ulang ktp rusak
+---
+sore min, mau info warga atas nama {NAMA} di {ALAMAT} belum dapat undangan pengambilan bantuan pangan. hp yg aktif {HP}
+---
+halo pak, truk dengan nomor polisi {PLAT} muatannya berceceran di jalan utama. sy {NAMA_L} saksi di lokasi, kontak {HP}
+---
+permisi bu, tolong cek pemadanan nik {NIK} dengan npwp {NPWP} milik {NAMA_P}. tadi dicoba di aplikasi masih gagal terus
+---
+pagi min, loket pelayanan kependudukan hari sabtu buka sampai jam berapa ya? apakah perlu daftar antrean online dulu?
+---
+permisi pak, kalau mau urus pindah datang antar kabupaten syarat dokumen yang wajib dibawa apa saja ya? terima kasih
+---
+siang admin, portal layanan pengaduan kok lagi tidak bisa dibuka sejak pagi ya? kira-kira selesai pemeliharaan jam berapa?

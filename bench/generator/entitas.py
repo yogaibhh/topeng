@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import string
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -17,6 +18,7 @@ __all__ = [
     "buat_hp",
     "buat_nama",
     "buat_alamat",
+    "buat_nip",
 ]
 
 _DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -243,3 +245,34 @@ def buat_alamat(rng: random.Random, kode_kecamatan: str | None = None) -> str:
         f"RT {rt:03d}/RW {rw:03d}, {label_kel} {kelurahan}, "
         f"Kec. {nama_kec}, {nama_kab}, {nama_prov}"
     )
+
+
+_NIP_LAHIR_MIN = date(1966, 1, 1)
+_NIP_LAHIR_MAX = date(1998, 12, 31)
+_NIP_RENTANG_HARI = (_NIP_LAHIR_MAX - _NIP_LAHIR_MIN).days
+
+
+def buat_nip(
+    rng: random.Random,
+    *,
+    perempuan: bool | None = None,
+    gaya: str = "spasi",
+) -> str:
+    """Buat NIP PNS sintetis 18 digit (YYYYMMDD YYYYMM G NNN)."""
+    if gaya not in ("spasi", "rapat"):
+        raise ValueError(f"gaya NIP harus 'spasi' atau 'rapat', diterima: {gaya!r}")
+
+    tgl_lahir = _NIP_LAHIR_MIN + timedelta(days=rng.randint(0, _NIP_RENTANG_HARI))
+    tahun_angkat = min(tgl_lahir.year + rng.randint(21, 32), 2025)
+    bulan_angkat = rng.choice((1, 2, 3, 4, 5, 6, 9, 10, 11, 12))
+    is_perempuan = rng.choice((False, True)) if perempuan is None else perempuan
+    kode_jk = "2" if is_perempuan else "1"
+    urut = rng.randint(1, 99)
+
+    bagian_lahir = f"{tgl_lahir.year:04d}{tgl_lahir.month:02d}{tgl_lahir.day:02d}"
+    bagian_angkat = f"{tahun_angkat:04d}{bulan_angkat:02d}"
+    bagian_urut = f"{urut:03d}"
+
+    if gaya == "spasi":
+        return f"{bagian_lahir} {bagian_angkat} {kode_jk} {bagian_urut}"
+    return f"{bagian_lahir}{bagian_angkat}{kode_jk}{bagian_urut}"

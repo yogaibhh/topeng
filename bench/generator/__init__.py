@@ -5,6 +5,7 @@ from bench.generator.entitas import (
     buat_hp,
     buat_jkn,
     buat_nama,
+    buat_nip,
     buat_npwp,
     buat_plat,
 )
@@ -14,6 +15,7 @@ __all__ = [
     "buat_hp",
     "buat_jkn",
     "buat_nama",
+    "buat_nip",
     "buat_npwp",
     "buat_plat",
 ]

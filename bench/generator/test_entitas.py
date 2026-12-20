@@ -13,6 +13,7 @@ from bench.generator.entitas import (
     buat_hp,
     buat_jkn,
     buat_nama,
+    buat_nip,
     buat_npwp,
     buat_plat,
 )
@@ -153,3 +154,26 @@ def test_alamat_format_wilayah_dan_deterministik() -> None:
 
     with pytest.raises(ValueError):
         buat_alamat(random.Random(1), kode_kecamatan="999999")
+
+
+@pytest.mark.parametrize("gaya", ["spasi", "rapat"])
+def test_nip_format_gender_dan_deterministik(gaya: str) -> None:
+    pola_spasi = re.compile(r"^\d{8} \d{6} [12] \d{3}$")
+    for seed in range(100):
+        a = buat_nip(random.Random(seed), gaya=gaya)
+        b = buat_nip(random.Random(seed), gaya=gaya)
+        assert a == b
+        norm = normalisasi_angka(a)
+        assert len(norm) == 18 and norm.isdigit()
+        if gaya == "spasi":
+            assert pola_spasi.match(a)
+        else:
+            assert a == norm
+
+    nip_l = buat_nip(random.Random(7), perempuan=False, gaya="rapat")
+    nip_p = buat_nip(random.Random(7), perempuan=True, gaya="rapat")
+    assert nip_l[14] == "1"
+    assert nip_p[14] == "2"
+
+    with pytest.raises(ValueError):
+        buat_nip(random.Random(1), gaya="titik")
