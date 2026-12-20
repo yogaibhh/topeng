@@ -1,11 +1,11 @@
 """Adaptor kawalLM (Apache-2.0) untuk nomor: NIK, NPWP, BPJS Kesehatan, plat, HP, NIP.
 
-Pasang dengan `pip install samaran[kawallm]`.
+Pasang dengan `pip install topeng[kawallm]`.
 """
 
 from __future__ import annotations
 
-from samaran.types import EntityType, Span
+from topeng.types import EntityType, Span
 
 # Jenis kawalLM yang belum punya padanan di EntityType sengaja dilewati
 # (EMAIL, rekening, paspor, dll.) sampai benchmark mencakupnya.
@@ -26,7 +26,7 @@ class KawalLMDetector:
         try:
             import kawallm
         except ImportError as e:  # pragma: no cover - tergantung instalasi
-            raise ImportError("kawalLM belum terpasang: pip install 'samaran[kawallm]'") from e
+            raise ImportError("kawalLM belum terpasang: pip install 'topeng[kawallm]'") from e
         self._detect = kawallm.detect_pii
         self._check_region = check_region
 

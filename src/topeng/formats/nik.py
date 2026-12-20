@@ -7,7 +7,7 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from samaran.formats.wilayah import _muat_wilayah, _set_kecamatan
+from topeng.formats.wilayah import _muat_wilayah, _set_kecamatan
 
 __all__ = ["NikInfo", "parse_nik", "buat_nik", "normalisasi_angka"]
 

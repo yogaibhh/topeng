@@ -2,7 +2,7 @@
 
 Mesin: kawalLM, IndoPII Mini (aturan saja dan aturan+model), Redakta PDP (ONNX int8),
 Presidio bawaan (spaCy en_core_web_lg), dan gabungan kawalLM + IndoPII Mini lewat
-samaran.merge sebagai pratinjau gerbang.
+topeng.merge sebagai pratinjau gerbang.
 
 Kriteria tertangkap: semua karakter huruf/angka di entitas emas tertutup oleh span
 prediksi, apa pun labelnya (sisa yang tidak tertutup = bocor).
@@ -113,22 +113,22 @@ class Presidio:
 
 
 class GabunganSamaran:
-    """Pratinjau gerbang: kawalLM untuk nomor + IndoPII Mini (model) untuk nama/alamat, ditengahi samaran.merge."""
+    """Pratinjau gerbang: kawalLM untuk nomor + IndoPII Mini (model) untuk nama/alamat, ditengahi topeng.merge."""
 
-    name = "samaran: kawalLM + IndoPII Mini"
+    name = "topeng: kawalLM + IndoPII Mini"
 
     PETA = {"NAME": "NAMA", "ADDRESS": "ALAMAT", "NIK": "NIK", "NPWP": "NPWP", "BPJS": "JKN",
             "PLATE": "PLAT", "PHONE": "HP", "NIP": "NIP"}
 
     def __init__(self, models, indopii_model):
-        from samaran.detectors.kawallm import KawalLMDetector
+        from topeng.detectors.kawallm import KawalLMDetector
 
         self.k = KawalLMDetector()
         self.i = indopii_model
 
     def __call__(self, text):
-        from samaran.merge import gabung
-        from samaran.types import EntityType, Span
+        from topeng.merge import gabung
+        from topeng.types import EntityType, Span
 
         dari_indopii = [Span(p.start, p.end, EntityType(self.PETA[p.label]), 0.8, "indopii")
                         for p in self.i(text) if p.label in self.PETA]

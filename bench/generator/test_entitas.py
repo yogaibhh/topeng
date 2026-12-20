@@ -16,8 +16,8 @@ from bench.generator.entitas import (
     buat_npwp,
     buat_plat,
 )
-from samaran.formats.nik import normalisasi_angka, parse_nik
-from samaran.formats.wilayah import nama_wilayah
+from topeng.formats.nik import normalisasi_angka, parse_nik
+from topeng.formats.wilayah import nama_wilayah
 
 
 def _cek_luhn_9(sembilan_digit: str) -> bool:

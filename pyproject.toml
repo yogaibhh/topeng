@@ -1,7 +1,7 @@
 [project]
-name = "samaran"
+name = "topeng"
 version = "0.0.1"
-description = "Gerbang privasi data pribadi Indonesia untuk agen AI: deteksi, samaran yang tetap berguna, dan proxy MCP."
+description = "Topeng: gerbang privasi data pribadi Indonesia untuk agen AI: deteksi, samaran yang tetap berguna, dan proxy MCP."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
@@ -16,7 +16,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/samaran"]
+packages = ["src/topeng"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "bench"]

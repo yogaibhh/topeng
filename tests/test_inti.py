@@ -2,13 +2,13 @@ import json
 
 import pytest
 
-from samaran.audit import LogAudit
-from samaran.gerbang import Gerbang
-from samaran.merge import gabung
-from samaran.policy import Kebijakan, Mode
-from samaran.pseudonym import PetaSesi, kembalikan, samarkan_kotak
-from samaran.types import EntityType as E
-from samaran.types import Span
+from topeng.audit import LogAudit
+from topeng.gerbang import Gerbang
+from topeng.merge import gabung
+from topeng.policy import Kebijakan, Mode
+from topeng.pseudonym import PetaSesi, kembalikan, samarkan_kotak
+from topeng.types import EntityType as E
+from topeng.types import Span
 
 
 class DetektorTetap:
@@ -96,7 +96,7 @@ def test_kebijakan_menolak_atribut_asing():
 
 def test_kawallm_dirangkai_di_gerbang():
     pytest.importorskip("kawallm")
-    from samaran.detectors.kawallm import KawalLMDetector
+    from topeng.detectors.kawallm import KawalLMDetector
 
     teks = "Pak Joko, nik sy 3201040509900001 hp 0812-3456-7890 plat B 1234 XYZ"
     g = Gerbang([KawalLMDetector(), DetektorTetap("nama", [("Joko", E.NAMA)])])

@@ -3,11 +3,11 @@ from datetime import date
 
 import pytest
 
-from samaran.formats import buat_nik, parse_nik
-from samaran.gerbang import Gerbang
-from samaran.policy import Kebijakan, Mode
-from samaran.pseudonym import PetaSesi, kembalikan, terapkan
-from samaran.pseudonym.berguna import (
+from topeng.formats import buat_nik, parse_nik
+from topeng.gerbang import Gerbang
+from topeng.policy import Kebijakan, Mode
+from topeng.pseudonym import PetaSesi, kembalikan, terapkan
+from topeng.pseudonym.berguna import (
     KELOMPOK_UMUR,
     format_seperti,
     kelompok_umur,
@@ -15,8 +15,8 @@ from samaran.pseudonym.berguna import (
     samaran_nik,
     tebak_perempuan,
 )
-from samaran.types import EntityType as E
-from samaran.types import Span
+from topeng.types import EntityType as E
+from topeng.types import Span
 
 HARI_INI = date(2026, 12, 20)
 SEMUA = frozenset({"kabupaten", "kelompok_umur", "jenis_kelamin"})

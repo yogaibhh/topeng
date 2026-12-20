@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from samaran.types import EntityType, Span
+from topeng.types import EntityType, Span
 
 PRIORITAS: dict[EntityType, int] = {
     EntityType.NIK: 100,

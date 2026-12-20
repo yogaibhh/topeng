@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from samaran.types import EntityType
+from topeng.types import EntityType
 
 _JENIS_ANGKA = {EntityType.NIK, EntityType.NPWP, EntityType.JKN, EntityType.HP, EntityType.NIP}
 _BUKAN_ANGKA = re.compile(r"[^0-9]")

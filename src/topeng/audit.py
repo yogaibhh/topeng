@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from samaran.types import Span
+from topeng.types import Span
 
 
 class LogAudit:
