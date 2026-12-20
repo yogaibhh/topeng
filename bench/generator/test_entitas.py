@@ -16,6 +16,8 @@ from bench.generator.entitas import (
     buat_nip,
     buat_npwp,
     buat_plat,
+    buat_tempat_lahir,
+    buat_tgl_lahir,
 )
 from topeng.formats.nik import normalisasi_angka, parse_nik
 from topeng.formats.wilayah import nama_wilayah
@@ -177,3 +179,36 @@ def test_nip_format_gender_dan_deterministik(gaya: str) -> None:
 
     with pytest.raises(ValueError):
         buat_nip(random.Random(1), gaya="titik")
+
+
+def test_fitur_v01_entitas() -> None:
+    # Alamat parsial & huruf kecil
+    for seed in range(50):
+        al = buat_alamat(random.Random(seed), parsial=True, huruf_kecil=True)
+        assert al == al.lower()
+        assert "rt " in al and ("kel." in al or "desa " in al)
+
+    # Plat huruf kecil tanpa spasi
+    pola_rapat_kecil = re.compile(r"^[a-z]{1,2}[1-9]\d{0,3}[a-z]{1,3}$")
+    for seed in range(50):
+        pl = buat_plat(random.Random(seed), gaya="rapat_kecil")
+        assert pola_rapat_kecil.match(pl)
+
+    # Telepon rumah
+    pola_telp = re.compile(r"^(0\d{2,3}-[2-9]\d{5,7}|\(0\d{2,3}\) [2-9]\d{5,7})$")
+    for seed in range(50):
+        tr = buat_hp(random.Random(seed), gaya="telepon_rumah")
+        assert pola_telp.match(tr), f"format telepon rumah tidak sesuai: {tr}"
+
+    # Nama bin / binti
+    for seed in range(50):
+        nl, pl = buat_nama(random.Random(seed), perempuan=False, bin_binti=True)
+        np, pp = buat_nama(random.Random(seed), perempuan=True, bin_binti=True)
+        assert pl is False and " bin " in nl
+        assert pp is True and " binti " in np
+
+    # Tanggal & tempat lahir
+    tgl_str = buat_tgl_lahir(random.Random(42), tanggal_lahir=date(1990, 5, 17))
+    assert "1990" in tgl_str
+    tmpt = buat_tempat_lahir(random.Random(42), kode_kecamatan="327301")
+    assert tmpt == "Bandung"
