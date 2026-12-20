@@ -5,13 +5,15 @@ Ini yang nanti dipanggil proxy MCP untuk setiap hasil dan argumen tool.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
+from datetime import date
 
 from samaran.audit import LogAudit
 from samaran.detectors import Detector
 from samaran.merge import gabung
 from samaran.policy import Kebijakan, Mode
-from samaran.pseudonym import PetaSesi, kembalikan, samarkan_kotak
+from samaran.pseudonym import PetaSesi, kembalikan, terapkan
 from samaran.types import Span
 
 
@@ -22,10 +24,14 @@ class Gerbang:
         *,
         kebijakan: Kebijakan | None = None,
         audit: LogAudit | None = None,
+        rng: random.Random | None = None,
+        hari_ini: date | None = None,
     ) -> None:
         self.detektor = list(detektor)
         self.kebijakan = kebijakan or Kebijakan()
         self.audit = audit
+        self.rng = rng or random.SystemRandom()  # samaran tidak boleh bisa ditebak
+        self.hari_ini = hari_ini
         self.sesi = PetaSesi()
 
     def deteksi(self, text: str) -> list[Span]:
@@ -34,12 +40,9 @@ class Gerbang:
 
     def samarkan(self, text: str, *, tool: str = "-") -> str:
         spans = self.deteksi(text)
-        if any(self.kebijakan.mode_untuk(s.type) is Mode.BERGUNA for s in spans):
-            # samaran berguna menunggu samaran.formats (NIK) dari branch generator
-            raise NotImplementedError("mode berguna belum tersedia di v0.0.1")
         if self.audit:
             self.audit.catat(tool=tool, arah="hasil", spans=spans)
-        return samarkan_kotak(text, spans, self.sesi)
+        return terapkan(text, spans, self.sesi, self.kebijakan, rng=self.rng, hari_ini=self.hari_ini)
 
     def kembalikan(self, text: str) -> str:
         return kembalikan(text, self.sesi)
