@@ -1,0 +1,64 @@
+# Template genre: notulen (catatan wawancara dan notulen rapat pelayanan publik)
+# Pemisah antar template: baris "---"
+# Slot valid: {NAMA}, {NAMA_P}, {NAMA_L}, {NIK}, {NPWP}, {JKN}, {PLAT}, {HP}, {ALAMAT}, {NIP}
+# 30 template (27 berslot, 3 bersih tanpa slot = 10%)
+
+Rapat koordinasi pelayanan kependudukan dipimpin oleh Ibu {NAMA_P} (Kasi Pelayanan, NIP {NIP}) dan dihadiri operator data Bapak {NAMA_L}. Agenda utama membahas 215 berkas tertunda bulan ini, termasuk perbaikan NIK {NIK} atas nama pemohon {NAMA}. Tindak lanjut ditargetkan selesai dalam 3 hari kerja.
+---
+Catatan wawancara lapangan bersama warga {NAMA_P} di {ALAMAT}. Narasumber menyampaikan bahwa kartu JKN bernomor {JKN} milik keluarganya belum dapat digunakan di puskesmas sejak awal bulan. Petugas mencatat nomor kontak {HP} untuk konfirmasi setelah verifikasi ke dinas sosial selesai.
+---
+Notulen Rapat Penanganan Aduan (Agenda No. 14/2026): Hadir {NAMA_L} (Koordinator Lapangan), {NAMA_P} (Staf Pengaduan), dan perwakilan warga {NAMA}. Dari total 320 pengaduan yang masuk, 82% telah dituntaskan; kasus parkir liar kendaraan {PLAT} di sekitar {ALAMAT} dijadwalkan untuk penertiban pekan depan.
+---
+Hasil wawancara pemohon layanan perizinan: Saudara {NAMA_L} selaku pemilik usaha dengan NPWP {NPWP} menjelaskan kendala unggah dokumen pada portal OSS daerah. Tim teknis yang diwakili {NAMA_P} (NIP {NIP}) menyanggupi pendampingan luring di loket pada hari Kamis. Nomor penghubung pemohon: {HP}.
+---
+Rapat evaluasi bantuan sosial tingkat kecamatan dihadiri Kepala Seksi Kesejahteraan {NAMA_P} dan tiga pendamping lapangan. Dalam pembahasan diverifikasi ulang data penerima manfaat {NAMA_L} (NIK {NIK}) yang baru pindah ke {ALAMAT}. Total usulan pemutakhiran data bulan ini mencapai 148 kepala keluarga.
+---
+Ringkasan diskusi meja bantuan kesehatan: Petugas {NAMA} mencatat keluhan pasien {NAMA_P} (NIK {NIK}, nomor kartu JKN {JKN}) mengenai antrean rujukan poli spesialis. Disepakati bahwa tim admin akan menghubungi nomor {HP} setelah jadwal kontrol tersedia. Rapat ditutup pukul 11.30 WIB.
+---
+Catatan klarifikasi keberatan pajak daerah: Wajib pajak {NAMA_L} (NPWP {NPWP}) hadir membawa bukti pelunasan tahun 2024–2025. Pemeriksa pajak Ibu {NAMA_P} (NIP {NIP}) memverifikasi kesesuaian objek pajak pada alamat {ALAMAT}. Koreksi piutang akan diterbitkan maksimal 5 hari kerja.
+---
+Notulen rapat koordinasi ketertiban umum di Kantor Kecamatan, Jl. Pemuda Raya No. 1. Pelapor {NAMA} menyampaikan keresahan warga atas aktivitas bongkar muat truk {PLAT} di {ALAMAT}. Kepala Seksi Trantib {NAMA_L} (NIP {NIP}) menugaskan patroli rutin dua kali sehari mulai minggu depan.
+---
+Berita ringkas wawancara layanan jemput bola: Tim perekaman menemui lansia Ibu {NAMA_P} (NIK {NIK}) di kediamannya pada {ALAMAT}. Pendamping keluarga {NAMA_L} dapat dihubungi lewat {HP} ketika KTP elektronik sudah dicetak. Pada hari yang sama tim melayani 19 warga di 4 kelurahan.
+---
+Rapat mingguan unit pengaduan mencatat peningkatan laporan infrastruktur sebesar 15% dibanding bulan lalu. Staf verifikasi {NAMA_P} memaparkan kasus prioritas milik pelapor {NAMA_L} ({HP}) mengenai saluran air tersumbat di {ALAMAT}. Dinas terkait diminta mengirim tim survei dalam 48 jam.
+---
+Catatan rapat rekonsiliasi data kepegawaian: Analis SDM {NAMA_L} (NIP {NIP}) melaporkan 12 pegawai belum memperbarui NPWP ke format 16 digit. Salah satu berkas yang sedang diproses adalah milik {NAMA_P} (NIP {NIP}, NPWP {NPWP}). Batas akhir pemutakhiran ditetapkan akhir bulan.
+---
+Ringkasan wawancara verifikasi akta pencatatan sipil: Pemohon {NAMA} (NIK {NIK}) memberikan keterangan terkait perbedaan ejaan nama pada dokumen lama. Pemeriksa berkas Ibu {NAMA_P} meminta pemohon melampirkan surat pengantar RT/RW dari {ALAMAT} dan mencatat nomor telepon {HP}.
+---
+Notulen rapat koordinasi distribusi bantuan pangan (Berita Acara No. 09/Dinsos/2026). Hadir {NAMA_P} (Ketua Tim), {NAMA_L} (Logistik), dan saksi lingkungan {NAMA}. Realisasi penyaluran mencapai 91% dari 1.100 paket; kendaraan pengangkut {PLAT} dijadwalkan menyelesaikan sisa pengiriman besok pagi.
+---
+Catatan wawancara penerima layanan kesehatan: Bapak {NAMA_L} (nomor kartu JKN {JKN}) mengeluhkan lamanya waktu tunggu pengambilan obat di instalasi farmasi. Petugas pengaduan {NAMA_P} mencatat keluhan beserta kontak {HP} untuk bahan evaluasi mutu rumah sakit pekan ini.
+---
+Rapat tinjauan berkas sengketa batas lahan dihadiri Sekretaris Camat {NAMA_L} (NIP {NIP}), pihak pertama {NAMA_P}, dan pihak kedua {NAMA}. Lokasi objek yang dibahas berada di sekitar {ALAMAT}. Kedua belah pihak menyetujui pengukuran ulang bersama petugas pertanahan dalam 10 hari kerja.
+---
+Ringkasan rapat tim IT pelayanan publik: Pengembang sistem {NAMA_L} melaporkan galat pemadanan NIK pada 34 transaksi hari ini. Sebagai sampel uji perbaikan, diperiksa tiket pengaduan milik {NAMA_P} (NIK {NIK}, NPWP {NPWP}) yang dilaporkan melalui saluran pengaduan. Perbaikan patch dijadwalkan malam ini.
+---
+Catatan wawancara survei kepuasan masyarakat di loket pelayanan terpadu. Responden {NAMA} beralamat di {ALAMAT} menilai kecepatan loket sudah baik, tetapi ruang tunggu kurang sejuk. Responden bersedia dihubungi untuk survei lanjutan melalui nomor {HP}.
+---
+Notulen rapat evaluasi armada operasional: Pengelola aset {NAMA_P} (NIP {NIP}) memaparkan laporan penggunaan bahan bakar 18 unit kendaraan sepanjang triwulan berjalan. Kendaraan dengan plat {PLAT} yang dikemudikan oleh {NAMA_L} memerlukan servis berkala pada pekan depan dengan estimasi biaya Rp 2,4 juta.
+---
+Hasil wawancara pendampingan warga rentan: Pekerja sosial {NAMA_P} mewawancarai {NAMA_L} (NIK {NIK}) yang belum memiliki kepesertaan JKN aktif. Domisili sementara tercatat di {ALAMAT}, sedangkan nomor kontak kerabat yang bisa dihubungi adalah {HP}. Berkas segera diusulkan ke daftar PBI daerah.
+---
+Rapat koordinasi penanganan pajak reklame dihadiri 9 petugas lapangan dan dipimpin oleh Bapak {NAMA_L} (NIP {NIP}). Dibahas tunggakan 27 titik reklame, termasuk atas nama wajib pajak {NAMA_P} (NPWP {NPWP}). Surat pemberitahuan kedua akan dikirimkan minggu ini.
+---
+Catatan wawancara pelapor kecelakaan ringan di simpang pasar: Saksi {NAMA} ({HP}) menyampaikan kendaraan yang terlibat bernomor polisi {PLAT}. Korban, Ibu {NAMA_P} (nomor kartu JKN {JKN}), telah dibawa ke instalasi gawat darurat untuk perawatan lebih lanjut. Laporan diteruskan ke unit lalu lintas.
+---
+Notulen rapat percepatan aktivasi identitas kependudukan digital: Kepala Bidang {NAMA_L} (NIP {NIP}) menargetkan 5.000 aktivasi baru hingga akhir kuartal. Petugas loket {NAMA_P} melaporkan baru saja menyelesaikan kendala aktivasi NIK {NIK} milik warga {NAMA}. Kendala utama berada pada sinyal jaringan di balai desa.
+---
+Catatan diskusi kelompok terarah bersama pengurus RT/RW: Perwakilan warga {NAMA_L} dari {ALAMAT} mengusulkan jadwal layanan keliling pada akhir pekan. Usulan didukung oleh Ibu {NAMA_P} yang bersedia menjadi koordinator titik kumpul dengan nomor kontak {HP}. Rencana jadwal akan diumumkan bulan depan.
+---
+Ringkasan wawancara verifikasi usaha mikro: Petugas survei {NAMA} mendatangi lokasi produksi milik {NAMA_P} (NIK {NIK}, NPWP {NPWP}) di {ALAMAT}. Usaha mempekerjakan 4 orang dengan omzet rata-rata stabil setiap bulan. Berkas dinyatakan memenuhi syarat untuk rekomendasi pelatihan.
+---
+Notulen rapat tindak lanjut audit internal (Nomor Risalah: 22/Insp/2026): Inspektur Pembantu {NAMA_P} (NIP {NIP}) meminta kelengkapan bukti serah terima berkas dari pengelola arsip {NAMA_L} (NIP {NIP}). Sebanyak 14 temuan administratif telah ditindaklanjuti dan 2 temuan masih menunggu dokumen pendukung.
+---
+Catatan wawancara klarifikasi kartu JKN ganda: Peserta {NAMA_L} (NIK {NIK}) membawa dua kartu lama termasuk nomor JKN {JKN} yang sudah tidak aktif. Petugas layanan {NAMA_P} menjelaskan prosedur penonaktifan nomor lama dan mencatat {HP} untuk konfirmasi hasil sinkronisasi data.
+---
+Rapat koordinasi persiapan layanan posko mudik dihadiri perwakilan 6 perangkat daerah. Penanggung jawab posko {NAMA_L} ({HP}) menugaskan unit patroli berpelat {PLAT} untuk siaga di simpang terminal. Petugas piket {NAMA_P} (NIP {NIP}) akan menyusun laporan harian jumlah pengunjung posko.
+---
+Notulen rapat bulanan evaluasi standar pelayanan: Total pengaduan yang masuk sepanjang bulan ini mencapai 1.380 laporan, meningkat 11% dibanding bulan sebelumnya. Tingkat penyelesaian tepat waktu tercatat 87% dengan rata-rata waktu tanggap 3,5 hari kerja. Target bulan depan adalah menekan tumpukan berkas di bawah 100 dokumen.
+---
+Catatan rapat koordinasi pemeliharaan gedung pelayanan terpadu di Jl. Pemuda Raya No. 1. Perbaikan pendingin udara ruang tunggu dan penambahan 40 kursi pengunjung dijadwalkan pada akhir pekan pertama bulan depan. Seluruh bagian diminta mengamankan perangkat komputer sebelum pekerjaan dimulai.
+---
+Ringkasan evaluasi survei indeks kepuasan masyarakat semester I tahun 2026 berdasarkan 2.450 kuesioner daring dan luring. Nilai rata-rata mencapai 88,2 dengan unsur kecepatan pelayanan memperoleh skor tertinggi dan ketersediaan lahan parkir memperoleh skor terendah. Rekomendasi perbaikan akan dibahas pada rapat anggaran triwulan berikutnya.

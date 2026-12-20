@@ -1,0 +1,158 @@
+# Template genre: surat (surat dinas pemerintah, surat keterangan, berita acara)
+# Pemisah antar template: baris "---"
+# Slot valid: {NAMA}, {NAMA_P}, {NAMA_L}, {NIK}, {NPWP}, {JKN}, {PLAT}, {HP}, {ALAMAT}, {NIP}
+# 30 template (27 berslot, 3 bersih tanpa slot = 10%)
+
+PEMERINTAH DAERAH — DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL
+Alamat Kantor: Jl. Pemuda Raya No. 1, Gedung B, Kompleks Perkantoran Pemda
+Nomor: 470/218/DKCS/VIII/2026
+Perihal: Surat Keterangan Domisili
+
+Yang bertanda tangan di bawah ini, Drs. {NAMA_L}, M.Si., NIP {NIP}, menerangkan bahwa Saudara {NAMA_P}, pemegang NIK {NIK}, benar berdomisili di {ALAMAT}. Surat keterangan ini dibuat untuk keperluan administrasi sebagaimana mestinya.
+---
+Nomor: 440/104/Dinkes/IX/2026
+Perihal: Rekomendasi Aktivasi Kepesertaan JKN
+
+Berdasarkan hasil verifikasi data sosial bulan berjalan terhadap 312 usulan warga, bersama ini direkomendasikan pengaktifan kepesertaan JKN bagi {NAMA_P} (NIK {NIK}, nomor kartu JKN {JKN}) yang bertempat tinggal di {ALAMAT}. Pejabat pemeriksa: {NAMA_L}, NIP {NIP}.
+---
+SURAT TUGAS
+Nomor: 800/087/Setda/X/2026
+
+Menugaskan kepada {NAMA_L}, NIP {NIP}, dan {NAMA_P}, NIP {NIP}, untuk melaksanakan verifikasi lapangan data pelaku usaha selama 3 hari kerja. Kendaraan dinas yang digunakan selama penugasan adalah {PLAT}. Segala biaya perjalanan dibebankan pada anggaran operasional kantor.
+---
+Nomor: 973/415/Bapenda/VII/2026
+Perihal: Undangan Klarifikasi Data Wajib Pajak
+
+Dengan hormat, menindaklanjuti rekonsiliasi 1.240 objek pajak daerah triwulan II, kami mengundang Bapak/Ibu {NAMA} selaku pemegang NPWP {NPWP} yang beralamat di {ALAMAT} untuk hadir di Kantor Bapenda, Jl. Merdeka Timur No. 12. Konfirmasi kehadiran dapat disampaikan melalui narahubung petugas {HP}.
+---
+BERITA ACARA SERAH TERIMA DOKUMEN
+Nomor: 028/062/Kec/XI/2026
+
+Pada hari ini telah diserahkan dokumen kependudukan berupa Kartu Keluarga dan KTP elektronik atas nama {NAMA_L} (NIK {NIK}) kepada yang bersangkutan di loket pelayanan kecamatan. Penyerahan disaksikan oleh petugas arsip {NAMA_P}, NIP {NIP}, dan penerima dapat dihubungi di {HP}.
+---
+Nomor: 503/319/DPMPTSP/VI/2026
+Perihal: Pemberitahuan Kelengkapan Berkas Perizinan
+
+Menunjuk permohonan nomor registrasi layanan 2026/PTSP/0891 yang diajukan oleh {NAMA_P} (NPWP {NPWP}), berkas lokasi usaha pada {ALAMAT} telah dinyatakan lengkap secara administratif. Proses penerbitan izin ditargetkan selesai dalam 5 hari kerja sejak tanggal surat ini.
+---
+SURAT KETERANGAN TIDAK MAMPU
+Nomor: 401/154/Kel/X/2026
+
+Kepala Kelurahan menerangkan bahwa {NAMA_L}, pemegang NIK {NIK} dan nomor kartu JKN {JKN}, berdomisili di {ALAMAT}, benar tercatat dalam daftar keluarga prasejahtera pada wilayah kerja kami. Surat ini diterbitkan berdasarkan pendataan berkala 185 kepala keluarga tahun anggaran 2026.
+---
+Nomor: 551/209/Dishub/IX/2026
+Perihal: Teguran Tertulis Pelanggaran Parkir
+
+Berdasarkan laporan patroli ketertiban lalu lintas yang mencatat 47 pelanggaran sepanjang pekan ini, pemilik kendaraan bernomor polisi {PLAT} atas nama {NAMA} beralamat di {ALAMAT} diminta tidak memarkir kendaraan pada zona larangan. Surat ini ditandatangani oleh Kepala Bidang Lalu Lintas, Ir. {NAMA_L}, NIP {NIP}.
+---
+SURAT PENGANTAR
+Nomor: 474/512/Kec/XII/2026
+
+Bersama ini kami kirimkan berkas permohonan perbaikan data akta kelahiran atas nama {NAMA_P} (NIK {NIK}) untuk diproses lebih lanjut pada Dinas Kependudukan dan Pencatatan Sipil, Jl. Ahmad Dahlan Kompleks Pemda Blok A. Untuk keperluan konfirmasi teknis, pemohon dapat dihubungi pada nomor {HP}.
+---
+Nomor: 821/073/BKPSDM/V/2026
+Perihal: Pemanggilan Pengambilan Salinan SK
+
+Diminta kehadiran Saudara {NAMA_P}, NIP {NIP}, pada hari kerja berikutnya di Ruang Arsip Kepegawaian lantai 2 untuk menandatangani tanda terima salinan keputusan mutasi jabatan. Harap membawa kartu identitas asli dan NPWP {NPWP} untuk pemutakhiran data penggajian.
+---
+SURAT KETERANGAN USAHA
+Nomor: 517/288/Kel/VIII/2026
+
+Menerangkan bahwa {NAMA_L}, NIK {NIK}, beralamat di {ALAMAT}, benar menjalankan usaha perdagangan bahan pangan secara aktif di lingkungan setempat. Surat keterangan ini berlaku selama 6 bulan sejak diterbitkan dan disahkan oleh Lurah, {NAMA_P}, NIP {NIP}.
+---
+Nomor: 445/132/RSUD/X/2026
+Perihal: Surat Keterangan Rawat Jalan
+
+Rumah Sakit Umum Daerah, Jl. Kesehatan No. 2, menerangkan bahwa pasien atas nama {NAMA} dengan nomor kartu JKN {JKN} dan NIK {NIK} telah menjalani pemeriksaan poliklinik pada jadwal kunjungan bulan ini. Kontak darurat keluarga tercatat pada nomor {HP}.
+---
+Nomor: 700/041/Inspektorat/XI/2026
+Perihal: Permintaan Keterangan Klarifikasi Aduan
+
+Sehubungan dengan tindak lanjut 18 laporan masyarakat semester II tahun 2026, kami mengundang Saudara {NAMA_L} (NIP {NIP}) untuk memberikan klarifikasi administratif di Kantor Inspektorat Daerah, Gedung C lantai 3. Kehadiran saudara sangat diperlukan demi ketepatan hasil pemeriksaan.
+---
+SURAT PERNYATAAN PENYERAHAN BANTUAN
+Nomor: 460/624/Dinsos/IX/2026
+
+Pada hari ini telah disalurkan paket bantuan logistik kepada penerima manfaat Ibu {NAMA_P}, NIK {NIK}, yang beralamat di {ALAMAT}. Penyaluran merupakan bagian dari target 950 keluarga penerima manfaat triwulan III dan dicatat oleh pendamping sosial {NAMA_L} ({HP}).
+---
+Nomor: 600/195/DPUPR/VII/2026
+Perihal: Pemberitahuan Survei Pengukuran Lahan
+
+Dinas Pekerjaan Umum dan Penataan Ruang akan melaksanakan survei pengukuran drainase lingkungan di sekitar {ALAMAT}. Pemilik bidang terdampak, Bapak {NAMA_L} (NIK {NIK}), dimohon mendampingi tim teknis yang dipimpin oleh {NAMA_P}, NIP {NIP}.
+---
+Nomor: 900/274/BPKAD/VIII/2026
+Perihal: Konfirmasi Data Penerima Honorarium
+
+Dalam rangka tertib administrasi keuangan daerah semester II, mohon verifikasi kesesuaian NPWP {NPWP} dan NIK {NIK} atas nama narasumber {NAMA}. Apabila terdapat perbedaan data identitas, harap melapor ke Subbagian Keuangan atau menghubungi nomor koordinasi {HP}.
+---
+BERITA ACARA PEMERIKSAAN KENDARAAN OPERASIONAL
+Nomor: 024/118/Umum/X/2026
+
+Telah dilakukan pemeriksaan berkala terhadap 24 unit kendaraan dinas operasional, termasuk satu unit kendaraan bernomor polisi {PLAT} yang berada dalam tanggung jawab pemegang kendaraan {NAMA_L}, NIP {NIP}. Hasil pemeriksaan menyatakan kondisi laik jalan 100% dan tercatat pada buku inventaris kantor.
+---
+Nomor: 471/340/DKCS/XI/2026
+Perihal: Surat Keterangan Pindah Datang
+
+Berdasarkan permohonan pindah penduduk yang telah diverifikasi, diterangkan bahwa {NAMA_P} (NIK {NIK}) resmi tercatat pindah menuju alamat tujuan {ALAMAT}. Pejabat penanda tangan: Kepala Bidang Pendaftaran Penduduk, {NAMA_L}, NIP {NIP}.
+---
+Nomor: 421/098/Disdik/VIII/2026
+Perihal: Penetapan Penerima Beasiswa Daerah
+
+Dari total 640 pendaftar pada tahun ajaran 2026, ditetapkan sebanyak 215 pelajar lolos seleksi administrasi, termasuk peserta didik dari wali {NAMA_P} (NIK {NIK}, alamat {ALAMAT}). Daftar lengkap terlampir dan konfirmasi rekening penyaluran dilakukan melalui {HP}.
+---
+Nomor: 510/402/Disdag/IX/2026
+Perihal: Pemberitahuan Perpanjangan Retribusi Kios
+
+Kepada penyewa kios pasar rakyat atas nama {NAMA_L} (NPWP {NPWP}), diberitahukan bahwa masa berlaku surat penunjukan tempat usaha akan berakhir dalam 30 hari kalender. Mohon memperbarui data domisili {ALAMAT} di Kantor Pengelola Pasar, Jl. Niaga Utama No. 5.
+---
+Nomor: 441/227/Dinkes/X/2026
+Perihal: Tindak Lanjut Keluhan Layanan Faskes
+
+Menanggapi pengaduan peserta JKN atas nama {NAMA_P} (nomor kartu JKN {JKN}, nomor kontak {HP}), Dinas Kesehatan telah berkoordinasi dengan fasilitas kesehatan tingkat pertama terkait. Hasil evaluasi perbaikan layanan akan disampaikan selambat-lambatnya dalam 7 hari kerja.
+---
+Nomor: 300/146/SatpolPP/XI/2026
+Perihal: Berita Acara Mediasi Ketertiban Lingkungan
+
+Telah dilaksanakan mediasi antara pelapor {NAMA_P} dan pihak terlapor {NAMA_L} terkait pemanfaatan bahu jalan di {ALAMAT} untuk parkir kendaraan {PLAT}. Kedua pihak sepakat menaati peraturan daerah tentang ketertiban umum disaksikan petugas {NAMA}, NIP {NIP}.
+---
+Nomor: 893/055/BKPSDM/IX/2026
+Perihal: Undangan Pelatihan Sistem Informasi
+
+Dimohon kehadiran peserta pelatihan pengelolaan layanan digital sebanyak 40 pegawai, termasuk Saudara {NAMA} (NIP {NIP}, kontak {HP}), di Aula Badan Pengembangan Sumber Daya Manusia, Jl. Pendidikan Raya No. 8. Materi pelatihan mencakup keamanan data dan tata kelola arsip elektronik.
+---
+SURAT KETERANGAN AHLI WARIS
+Nomor: 472/261/Kec/XII/2026
+
+Menyatakan bahwa berdasarkan surat pernyataan bermeterai dan kesaksian lingkungan, {NAMA_L} (NIK {NIK}) dan {NAMA_P} (NIK {NIK}) benar merupakan ahli waris yang sah dan bertempat tinggal di {ALAMAT}. Surat ini diregistrasi pada buku register kecamatan.
+---
+Nomor: 974/503/Bapenda/X/2026
+Perihal: Pemberitahuan Pemadanan Nomor Pokok Wajib Pajak
+
+Sesuai ketentuan perpajakan terbaru, sebanyak 88% wajib pajak daerah telah menyelesaikan pemadanan identitas. Wajib pajak atas nama {NAMA_P} (NPWP {NPWP}, NIK {NIK}) dimohon memastikan kesesuaian alamat korespondensi di {ALAMAT} melalui loket layanan pajak.
+---
+Nomor: 465/183/Dinsos/XI/2026
+Perihal: Rujukan Layanan Perlindungan Sosial
+
+Dengan ini merujuk warga atas nama {NAMA} (NIK {NIK}, nomor kartu JKN {JKN}) ke unit layanan terpadu untuk memperoleh pendampingan administrasi kesehatan dan sosial. Surat pengantar diterbitkan oleh Kepala Seksi Rehabilitasi Sosial, {NAMA_P}, NIP {NIP}.
+---
+Nomor: 005/311/Setda/XII/2026
+Perihal: Undangan Rapat Evaluasi Pelayanan Publik
+
+Mengundang seluruh kepala seksi pelayanan beserta perwakilan warga {NAMA_L} ({HP}) untuk menghadiri rapat evaluasi indeks kepuasan masyarakat tahun 2026 yang mencapai skor 86,4. Rapat dilaksanakan di Ruang Rapat Utama Gedung Sekretariat Daerah, Jl. Merdeka Timur No. 12.
+---
+PEMERINTAH DAERAH — DINAS KOMUNIKASI DAN INFORMATIKA
+Alamat Kantor: Jl. Pemuda Raya No. 1, Gedung A lantai 2
+Nomor: 555/120/Diskominfo/X/2026
+Perihal: Pemberitahuan Pemeliharaan Sistem Layanan Daring
+
+Diberitahukan bahwa sistem informasi pelayanan publik akan menjalani pemeliharaan terjadwal pada hari Sabtu pukul 22.00 sampai dengan Minggu pukul 04.00 WIB. Selama periode tersebut, akses pendaftaran antrean daring dan pengecekan status berkas tidak dapat digunakan sementara.
+---
+Nomor: 060/204/Setda/XI/2026
+Perihal: Penyesuaian Jam Operasional Loket Pelayanan
+
+Berdasarkan hasil evaluasi beban antrean triwulan III dengan rata-rata 540 pengunjung per hari, jam layanan loket terpadu dibuka mulai pukul 08.00 hingga 15.30 WIB pada hari Senin sampai Jumat. Seluruh unit pelayanan diminta menempelkan pengumuman ini di papan informasi kantor.
+---
+Nomor: 005/412/Bappeda/XII/2026
+Perihal: Undangan Musyawarah Perencanaan Tahunan
+
+Dengan hormat, kami mengundang seluruh kepala perangkat daerah dan perwakilan kecamatan untuk menghadiri rapat sinkronisasi program kerja tahun anggaran 2027 di Aula Bappeda, Jl. Merdeka Timur No. 12. Rapat akan membahas 14 program prioritas infrastruktur dan target capaian pelayanan sebesar 95%.

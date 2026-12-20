@@ -1,0 +1,64 @@
+# Template genre: pengaduan (laporan pengaduan warga)
+# Pemisah antar template: baris "---"
+# Slot valid: {NAMA}, {NAMA_P}, {NAMA_L}, {NIK}, {NPWP}, {JKN}, {PLAT}, {HP}, {ALAMAT}, {NIP}
+# 30 template (27 berslot, 3 bersih tanpa slot = 10%)
+
+Saya melaporkan adanya saluran air yang mampet di depan rumah warga atas nama {NAMA} yang beralamat di {ALAMAT}. Setiap hujan deras air meluap hingga masuk ke teras rumah sekitar. Mohon dinas terkait segera meninjau lokasi dan menghubungi pelapor di {HP}.
+---
+Pelapor {NAMA_P} (NIK {NIK}) menyampaikan keberatan atas penolakan klaim rawat inap di rumah sakit daerah. Nomor kepesertaan JKN pasien adalah {JKN} dengan status iuran aktif sejak tahun lalu. Keluarga berharap pihak pengawas layanan kesehatan segera memberikan klarifikasi tertulis.
+---
+Pada malam hari sekitar pukul 23.00 WIB, sebuah mobil pikap bernomor polisi {PLAT} kerap membongkar muatan besi di dekat {ALAMAT}. Suara bising sangat mengganggu warga sekitar, terutama lansia dan anak-anak. Laporan ini disampaikan oleh {NAMA_L} yang dapat dihubungi melalui {HP}.
+---
+Kami sekeluarga melaporkan keterlambatan pencetakan kartu identitas atas nama Ibu {NAMA_P}, pemegang NIK {NIK}. Berkas permohonan sebenarnya telah diserahkan lengkap di loket kecamatan sebulan yang lalu. Hingga hari ini belum ada kepastian jadwal pengambilan dokumen tersebut.
+---
+Wajib pajak atas nama {NAMA_L} dengan NPWP {NPWP} melaporkan kendala pencatatan pembayaran pajak bumi dan bangunan. Bukti setor bank sudah tersedia, namun tagihan pada sistem daerah masih tercatat menunggak. Mohon koreksi data dan konfirmasi melalui nomor {HP}.
+---
+Seorang warga bernama {NAMA} mengeluhkan tumpukan puing bangunan yang menutup separuh badan jalan di {ALAMAT}. Kondisi tersebut sudah berlangsung dua pekan dan hampir menyebabkan kecelakaan pengendara motor. Petugas pengangkut diharapkan segera menindaklanjuti sebelum musim hujan tiba.
+---
+Saya {NAMA_P}, beralamat di {ALAMAT}, melaporkan layanan puskesmas yang menolak rujukan peserta JKN bernomor kartu {JKN}. Petugas meminta pasien mengurus ulang surat domisili padahal data kependudukan sesuai NIK {NIK} sudah mutakhir. Mohon pembinaan terhadap prosedur pelayanan di fasilitas kesehatan tersebut.
+---
+Laporan diterima dari Bapak {NAMA_L} mengenai kendaraan box dengan plat {PLAT} yang rutin parkir di bahu jalan sempit depan sekolah dasar. Akibatnya arus lalu lintas tersendat setiap jam masuk dan pulang sekolah. Pelapor bersedia memberikan keterangan tambahan melalui {HP}.
+---
+Pengaduan ini diajukan oleh {NAMA} mewakili pemilik usaha kecil dengan NPWP {NPWP} di wilayah {ALAMAT}. Kami sudah mengajukan perpanjangan izin usaha secara daring, tetapi status verifikasi tidak berubah selama tiga minggu. Mohon kejelasan kendala administrasi yang menghambat proses tersebut.
+---
+Ibu {NAMA_P} melaporkan bahwa tetangganya, Bapak {NAMA_L}, melakukan pembakaran sampah plastik hampir setiap sore di pekarangan belakang. Asap tebal masuk ke rumah-rumah di sepanjang {ALAMAT} dan memicu sesak napas. Warga meminta perangkat wilayah segera memediasi masalah ini.
+---
+Kami menyampaikan aduan terkait pelayanan oknum petugas berinisial pegawai {NAMA_L} (NIP {NIP}) yang memungut biaya tambahan di luar ketentuan resmi. Kejadian berlangsung saat pengurusan berkas administrasi kependudukan pada hari kerja kemarin. Pelapor dapat dihubungi secara rahasia di {HP} untuk penyerahan bukti.
+---
+Warga atas nama {NAMA_P} dengan NIK {NIK} belum menerima pencairan bantuan sosial tahap berjalan meskipun namanya tercantum pada daftar penerima. Setelah dicek oleh ketua lingkungan, diduga terjadi ketidaksesuaian alamat pada {ALAMAT}. Mohon verifikasi ulang agar penyaluran tepat sasaran.
+---
+Melalui kanal ini, saya {NAMA_L} melaporkan kebocoran pipa air bersih yang menggenangi akses masuk menuju {ALAMAT}. Air terus mengalir deras sejak pagi dan menyebabkan tekanan air di rumah pelanggan menurun drastis. Jika petugas lapangan membutuhkan petunjuk arah, silakan hubungi {HP}.
+---
+Keluarga pasien {NAMA_P} (nomor kartu JKN {JKN}) melaporkan kekosongan obat rutin di instalasi farmasi rumah sakit rujukan. Pasien harus menebus sendiri di apotek luar dengan biaya cukup besar. Kami memohon evaluasi rantai pasok obat bagi peserta jaminan kesehatan nasional.
+---
+Saya melaporkan kendaraan sepeda motor berpelat {PLAT} yang menggunakan knalpot bising dan melaju kencang di lingkungan pemukiman {ALAMAT}. Kejadian berulang setiap akhir pekan sehingga meresahkan masyarakat setempat. Pengaduan diajukan oleh {NAMA} dengan kontak aktif {HP}.
+---
+Pelapor {NAMA_L} (NIK {NIK}) mengadukan kesalahan penulisan nama pada kutipan akta nikah yang baru diterbitkan. Petugas loket sebelumnya menyatakan perbaikan bisa selesai dalam lima hari kerja, tetapi hingga kini belum ada kabar. Pelapor menunggu informasi lanjutan di nomor {HP}.
+---
+Atas nama warga sekitar, Ibu {NAMA_P} melaporkan tiang kabel telekomunikasi yang miring dan nyaris roboh di depan {ALAMAT}. Kabel yang menjuntai rendah sangat membahayakan pengendara saat malam hari. Mohon koordinasi segera dengan penyedia jaringan terkait.
+---
+Pengaduan diajukan oleh {NAMA_L} terkait data kepesertaan JKN nomor {JKN} milik istrinya, {NAMA_P}, yang tiba-tiba berubah faskes tingkat pertama tanpa persetujuan. Perubahan tersebut menyulitkan kontrol kehamilan rutin di klinik terdekat. Kami mohon faskes dikembalikan sesuai domisili awal.
+---
+Wajib pajak {NAMA} pemegang NPWP {NPWP} melaporkan sistem e-billing daerah kerap gagal menerbitkan kode bayar sejak pekan lalu. Kendala ini berpotensi membuat pelapor terlambat melunasi kewajiban sebelum jatuh tempo. Mohon perbaikan aplikasi dan pemberitahuan lewat {HP}.
+---
+Saya {NAMA_P} ingin mengadukan pemotongan pohon peneduh tanpa izin oleh pemilik ruko di dekat {ALAMAT}. Sebuah truk pengangkut kayu bernomor polisi {PLAT} terlihat membawa batang pohon pada siang hari. Mohon dinas pertamanan melakukan pemeriksaan lapangan.
+---
+Bapak {NAMA_L} (NIK {NIK}) melaporkan antrean layanan perekaman identitas bagi penyandang disabilitas yang belum memiliki jalur prioritas memadai. Kemarin beliau menunggu lebih dari empat jam bersama pendampingnya, {NAMA}, di ruang tunggu yang penuh. Semoga fasilitas aksesibilitas segera dibenahi.
+---
+Kami melaporkan ketidakhadiran petugas loket atas nama {NAMA_P} dengan NIP {NIP} pada jam pelayanan yang seharusnya buka. Akibatnya puluhan berkas warga tertahan tanpa penjelasan yang jelas dari pihak kantor. Mohon peningkatan disiplin pelayanan publik di unit tersebut.
+---
+Laporan ini dibuat oleh {NAMA_L} mengenai penipuan berkedok survei bantuan yang mendatangi rumah warga di {ALAMAT}. Pelaku sempat meminta fotokopi KTP dan nomor kartu JKN {JKN} dengan alasan pemutakhiran data. Warga meminta pemerintah daerah segera mengeluarkan imbauan resmi.
+---
+Saya {NAMA} melaporkan lampu penerangan jalan di sepanjang {ALAMAT} sudah padam lebih dari sepuluh hari. Jalan menjadi gelap gulita dan rawan tindak kriminal bagi pekerja yang pulang malam. Untuk koordinasi titik lokasi, petugas dapat menghubungi {HP}.
+---
+Pemilik kendaraan dengan nomor polisi {PLAT}, yakni {NAMA_L}, melaporkan kesalahan denda tilang elektronik yang dikirimkan ke alamatnya di {ALAMAT}. Pada tanggal kejadian, kendaraan sedang berada di bengkel resmi dan tidak melintas di ruas jalan tersebut. Mohon mekanisme sanggahan dipermudah.
+---
+Ibu {NAMA_P} (NPWP {NPWP}, NIK {NIK}) mengeluhkan data perizinan reklame toko miliknya masih tercatat atas nama pemilik lama. Permohonan balik nama sudah dikirim bulan lalu namun belum mendapatkan tanggapan. Pelapor siap melengkapi berkas tambahan apabila dihubungi melalui {HP}.
+---
+Saya {NAMA_L} melaporkan bau menyengat dari tempat pembuangan sampah sementara yang meluber hingga ke area pemukiman di {ALAMAT}. Pengangkutan sampah tampak terlambat hampir satu minggu terakhir. Diharapkan armada kebersihan segera diterjunkan ke lokasi tersebut.
+---
+Lampu penerangan jalan umum di sepanjang ruas jalan utama pasar daerah sudah padam selama hampir dua pekan. Kondisi gelap pada malam hari membuat pejalan kaki dan pengendara kesulitan melihat lubang di aspal. Mohon dinas perhubungan segera melakukan perbaikan.
+---
+Antrean pengambilan nomor layanan di gedung pelayanan terpadu satu pintu pada hari Senin selalu membludak hingga ke area parkir. Sistem pendaftaran daring sering mengalami galat ketika diakses pada pagi hari. Kami menyarankan penambahan kapasitas server dan loket informasi.
+---
+Drainase di sisi barat taman kota tersumbat oleh endapan lumpur dan sampah plastik sehingga menimbulkan genangan setiap kali hujan turun. Genangan air menutup jalur pedestrian dan mengganggu aktivitas warga yang berolahraga. Mohon pengerukan berkala sebelum puncak musim hujan.
