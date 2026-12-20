@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="judul desk">
+  <title id="judul">Topeng</title>
+  <desc id="desk">Topeng: gerbang privasi data pribadi Indonesia untuk agen AI. Identitas tertutup, maknanya tetap.</desc>
+  <defs>
+    <linearGradient id="latar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17121f"/>
+      <stop offset="1" stop-color="#2a1a2c"/>
+    </linearGradient>
+    <linearGradient id="emas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2cf7a"/>
+      <stop offset="1" stop-color="#c8932f"/>
+    </linearGradient>
+    <linearGradient id="wajah" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf4e4"/>
+      <stop offset="1" stop-color="#e9dcc0"/>
+    </linearGradient>
+    <pattern id="kawung" width="36" height="36" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#f2cf7a" stroke-opacity="0.07" stroke-width="1.2">
+        <ellipse cx="18" cy="8" rx="5" ry="8"/>
+        <ellipse cx="18" cy="28" rx="5" ry="8"/>
+        <ellipse cx="8" cy="18" rx="8" ry="5"/>
+        <ellipse cx="28" cy="18" rx="8" ry="5"/>
+      </g>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="420" fill="url(#latar)"/>
+  <rect width="1280" height="420" fill="url(#kawung)"/>
+
+  <!-- topeng -->
+  <g transform="translate(250 212)">
+    <circle r="168" fill="#f2cf7a" fill-opacity="0.06"/>
+    <!-- jamang (mahkota) -->
+    <path d="M -118 -96 Q 0 -190 118 -96 Q 60 -128 0 -128 Q -60 -128 -118 -96 Z" fill="url(#emas)"/>
+    <path d="M -84 -118 L -70 -150 L -56 -122 M -14 -132 L 0 -170 L 14 -132 M 56 -122 L 70 -150 L 84 -118" fill="none" stroke="url(#emas)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- wajah -->
+    <path d="M -118 -96 Q -132 10 -84 88 Q -44 146 0 150 Q 44 146 84 88 Q 132 10 118 -96 Q 60 -122 0 -122 Q -60 -122 -118 -96 Z" fill="url(#wajah)" stroke="url(#emas)" stroke-width="5"/>
+    <!-- alis -->
+    <path d="M -92 -42 Q -58 -70 -20 -48" fill="none" stroke="#2a1a2c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 92 -42 Q 58 -70 20 -48" fill="none" stroke="#2a1a2c" stroke-width="7" stroke-linecap="round"/>
+    <!-- mata (lubang topeng) -->
+    <path d="M -86 -12 Q -56 -38 -24 -16 Q -56 4 -86 -12 Z" fill="#17121f"/>
+    <path d="M 86 -12 Q 56 -38 24 -16 Q 56 4 86 -12 Z" fill="#17121f"/>
+    <!-- hidung -->
+    <path d="M 0 -18 Q -6 34 -14 50 Q 0 58 14 50" fill="none" stroke="#c8932f" stroke-width="4" stroke-linecap="round"/>
+    <!-- bibir -->
+    <path d="M -36 84 Q 0 106 36 84 Q 0 96 -36 84 Z" fill="#a8322d"/>
+    <!-- urna -->
+    <circle cy="-78" r="7" fill="#a8322d"/>
+    <!-- garis pipi -->
+    <path d="M -100 32 Q -86 58 -64 66 M 100 32 Q 86 58 64 66" fill="none" stroke="#c8932f" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- teks -->
+  <g font-family="Georgia, 'Times New Roman', serif">
+    <text x="470" y="150" font-size="92" font-weight="700" fill="#fbf4e4" letter-spacing="2">Topeng</text>
+  </g>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="474" y="196" font-size="26" fill="#f2cf7a">Identitas tertutup, maknanya tetap.</text>
+    <text x="474" y="232" font-size="19" fill="#cbbfd6">Gerbang privasi data pribadi Indonesia untuk agen AI</text>
+  </g>
+
+  <!-- contoh samaran berguna -->
+  <g font-family="Consolas, 'Courier New', monospace" font-size="19">
+    <rect x="474" y="268" width="720" height="44" rx="10" fill="#fbf4e4" fill-opacity="0.06" stroke="#cbbfd6" stroke-opacity="0.25"/>
+    <text x="494" y="297" fill="#cbbfd6">asli    </text>
+    <text x="580" y="297" fill="#e98a84">NIK 3273.0244.1262.0007 · Euis Komalasari</text>
+    <rect x="474" y="324" width="720" height="44" rx="10" fill="#f2cf7a" fill-opacity="0.10" stroke="#f2cf7a" stroke-opacity="0.55"/>
+    <text x="494" y="353" fill="#f2cf7a">topeng  </text>
+    <text x="580" y="353" fill="#fbf4e4">NIK 3273.1163.0737.1691 · Lestari Maharani</text>
+  </g>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#cbbfd6">
+    <text x="476" y="396">NIK tetap valid · tetap <tspan fill="#f2cf7a">Kota Bandung, perempuan, 60+</tspan> · bisa dikembalikan persis · data sintetis</text>
+  </g>
+</svg>
