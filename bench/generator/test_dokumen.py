@@ -19,8 +19,8 @@ from bench.generator.pengacau import (
     pisah_nomor,
     salah_ketik,
 )
-from samaran.formats.nik import normalisasi_angka, parse_nik
-from samaran.types import EntityType, Span
+from topeng.formats.nik import normalisasi_angka, parse_nik
+from topeng.types import EntityType, Span
 
 _ACUAN = date(2026, 12, 20)
 _VALID_TYPES = {t.value for t in EntityType}

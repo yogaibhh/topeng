@@ -7,7 +7,7 @@
 - **Jumlah dokumen:** 600 dokumen (150 per genre; 59 dokumen bersih tanpa data pribadi / 9,8%)
 - **Jumlah entitas berlabel:** 1.941 span pada 8 jenis `EntityType`
 - **Lisensi dataset:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
-- **Kode generator:** Apache-2.0 (`bench/generator/`); data kode wilayah acuan berlisensi MIT (`src/samaran/formats/data/SUMBER.md`).
+- **Kode generator:** Apache-2.0 (`bench/generator/`); data kode wilayah acuan berlisensi MIT (`src/topeng/formats/data/SUMBER.md`).
 
 ## Cara Pembuatan
 
@@ -18,7 +18,7 @@ python -m bench.generator.dokumen --n-per-genre 150 --seed 2026 --out bench/data
 ```
 
 1. **Template 4 genre (`bench/generator/template/{wa,pengaduan,surat,notulen}.txt`):** 30 template per genre (120 template total), masing-masing terdiri atas 27 template berslot dan 3 template bersih (10%) tanpa slot data pribadi. Template hanya memuat slot (`{NAMA}`, `{NAMA_P}`, `{NAMA_L}`, `{NIK}`, `{NPWP}`, `{JKN}`, `{PLAT}`, `{HP}`, `{ALAMAT}`, `{NIP}`); tidak ada nomor identitas yang ditulis manual di template. Genre `surat` dan `notulen` juga menyertakan teks bukan data pribadi (nomor surat dinas, alamat kantor pemerintah, angka statistik) untuk menguji salah deteksi.
-2. **Pengisian entitas (`bench/generator/entitas.py` & `samaran.formats.nik`):** setiap slot diisi generator deterministik dengan konsistensi wilayah (kode kecamatan asli Kepmendagri 2025 dari `wilayah.csv` dipakai bersama oleh `NIK` dan `ALAMAT` dalam satu dokumen) dan konsistensi jenis kelamin antara nama, `NIK`, dan `NIP`. Semua kombinasi NIK lengkap, nama, nomor HP, NPWP, JKN, plat, dan nama jalan bersifat sintetis.
+2. **Pengisian entitas (`bench/generator/entitas.py` & `topeng.formats.nik`):** setiap slot diisi generator deterministik dengan konsistensi wilayah (kode kecamatan asli Kepmendagri 2025 dari `wilayah.csv` dipakai bersama oleh `NIK` dan `ALAMAT` dalam satu dokumen) dan konsistensi jenis kelamin antara nama, `NIK`, dan `NIP`. Semua kombinasi NIK lengkap, nama, nomor HP, NPWP, JKN, plat, dan nama jalan bersifat sintetis.
 3. **Pengacau (`bench/generator/pengacau.py`):** teks diubah sesuai profil kebisingan per genre sambil menggeser seluruh indeks span secara eksak.
 
 ## Skema JSONL
@@ -37,8 +37,8 @@ Setiap baris pada `dokumen.jsonl` berbentuk objek JSON:
 }
 ```
 
-- `start` (inklusif) dan `end` (eksklusif) mengikuti konvensi `samaran.types.Span`, sehingga selalu berlaku `teks[start:end] == nilai`.
-- `type` mengikuti nilai enum `samaran.types.EntityType`.
+- `start` (inklusif) dan `end` (eksklusif) mengikuti konvensi `topeng.types.Span`, sehingga selalu berlaku `teks[start:end] == nilai`.
+- `type` mengikuti nilai enum `topeng.types.EntityType`.
 - Karakter tak terlihat U+200B diserialisasi sebagai `\u200b` pada berkas JSONL agar terlihat saat inspeksi teks mentah, dan terurai menjadi karakter `\u200b` oleh `json.loads`.
 
 ## Statistik Dataset v0 (seed 2026)

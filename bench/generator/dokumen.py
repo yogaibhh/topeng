@@ -20,9 +20,9 @@ from bench.generator.entitas import (
     buat_plat,
 )
 from bench.generator.pengacau import terapkan_pengacau
-from samaran.formats.nik import buat_nik
-from samaran.formats.wilayah import _muat_wilayah, kecamatan_di
-from samaran.types import EntityType
+from topeng.formats.nik import buat_nik
+from topeng.formats.wilayah import _muat_wilayah, kecamatan_di
+from topeng.types import EntityType
 
 __all__ = ["GENRE_VALID", "muat_template", "buat_dokumen"]
 
