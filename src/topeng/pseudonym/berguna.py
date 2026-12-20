@@ -102,6 +102,16 @@ def _ikuti_huruf(baru: str, contoh: str) -> str:
     return baru
 
 
+def ikuti_huruf_kemunculan(samaran: str, asli: str) -> str:
+    """Samaran nama yang sama ditulis seperti kemunculan ini ("satria prakoso" -> huruf kecil semua)."""
+    huruf = [c for c in asli if c.isalpha()]
+    if huruf and all(c.isupper() for c in huruf):
+        return samaran.upper()
+    if huruf and all(c.islower() for c in huruf):
+        return samaran.lower()
+    return samaran
+
+
 def samaran_nama(nama: str, rng: random.Random) -> str:
     perempuan = tebak_perempuan(nama)
     if perempuan is None:
@@ -109,13 +119,21 @@ def samaran_nama(nama: str, rng: random.Random) -> str:
     depan = _daftar("nama_depan_perempuan.txt" if perempuan else "nama_depan_laki.txt")
     belakang = _daftar("nama_belakang_perempuan.txt" if perempuan else "nama_belakang_laki.txt") \
         + _daftar("nama_belakang_umum.txt")
-    keluar, pertama = [], True
+    keluar, pertama, nama_ayah = [], True, False
     for kata in nama.split(" "):
         inti = kata.rstrip(",")
-        if not inti or inti.endswith(".") or inti.casefold() in {"bin", "binti"}:
-            keluar.append(kata)  # gelar, "bin", spasi ganda
+        if not inti or inti.endswith("."):
+            keluar.append(kata)  # gelar, spasi ganda
             continue
-        baru = rng.choice(depan if pertama else belakang)
+        if inti.casefold() in {"bin", "binti"}:
+            keluar.append(kata)
+            nama_ayah = True  # kata berikutnya nama ayah: selalu laki-laki
+            continue
+        if nama_ayah:
+            baru = rng.choice(_daftar("nama_depan_laki.txt"))
+            nama_ayah = False
+        else:
+            baru = rng.choice(depan if pertama else belakang)
         pertama = False
         keluar.append(_ikuti_huruf(baru, inti) + kata[len(inti):])
     return " ".join(keluar)

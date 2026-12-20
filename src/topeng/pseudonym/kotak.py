@@ -69,11 +69,19 @@ def terapkan(
     """Samarkan setiap span sesuai mode kebijakannya. `spans` harus tanpa tumpang-tindih (merge.gabung)."""
     penomor = _Penomor(sesi)
     pembuat_berguna = _PembuatBerguna(kebijakan, rng or random.SystemRandom(), hari_ini or date.today(), penomor)
-    keluaran: list[str] = []
+    urut = sorted(spans, key=lambda s: s.start)
     pos = 0
-    for s in sorted(spans, key=lambda s: s.start):
+    for s in urut:
         if s.start < pos:
             raise ValueError("span tumpang-tindih; jalankan merge.gabung dulu")
+        pos = s.end
+    # teks biasa dicatat dulu, supaya samaran baru di dokumen ini pun tidak memakai katanya
+    batas = [0, *[x for s in urut for x in (s.start, s.end)], len(text)]
+    sesi.lihat_teks_biasa(" ".join(text[batas[i] : batas[i + 1]] for i in range(0, len(batas), 2)))
+
+    keluaran: list[str] = []
+    pos = 0
+    for s in urut:
         keluaran.append(text[pos : s.start])
         nilai = text[s.start : s.end]
         mode = kebijakan.mode_untuk(s.type)
@@ -85,7 +93,11 @@ def terapkan(
             if samaran.isdigit() and len(samaran) == sum(c.isdigit() for c in nilai):
                 # NIK berguna: ikuti pemisah kemunculan ini, catat supaya bisa dikembalikan persis
                 samaran = berguna.format_seperti(samaran, nilai)
-                sesi.alias(samaran, nilai)
+                sesi.alias(samaran, nilai, s.type)
+            elif mode is Mode.BERGUNA and s.type is EntityType.NAMA:
+                # nama yang sama dengan kapitalisasi lain: ikuti kemunculan ini, kembalikan persis
+                samaran = berguna.ikuti_huruf_kemunculan(samaran, nilai)
+                sesi.alias(samaran, nilai, s.type)
             keluaran.append(samaran)
         pos = s.end
     keluaran.append(text[pos:])
@@ -97,9 +109,18 @@ def samarkan_kotak(text: str, spans: list[Span], sesi: PetaSesi) -> str:
 
 
 def kembalikan(text: str, sesi: PetaSesi) -> str:
-    """Ganti setiap samaran yang dikenal sesi dengan nilai aslinya. Teks lain, termasuk label asing, dibiarkan."""
+    """Ganti setiap samaran yang dikenal sesi dengan nilai aslinya. Teks lain, termasuk label asing, dibiarkan.
+
+    Samaran di `sesi.bentrok` juga muncul sebagai teks biasa di dokumen lain sesi ini, jadi
+    pengembaliannya bisa salah tempat; gerbang memberi peringatan untuk kasus itu.
+    """
     samaran = sorted(sesi.semua_samaran(), key=len, reverse=True)
     if not samaran:
         return text
+    if sesi.bentrok:
+        import warnings
+
+        warnings.warn(f"{len(sesi.bentrok)} samaran juga muncul sebagai teks biasa; pengembalian bisa ambigu",
+                      stacklevel=2)
     pola = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, samaran)) + r")(?!\w)")
     return pola.sub(lambda m: sesi.asli(m.group(0)) or m.group(0), text)

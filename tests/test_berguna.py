@@ -93,6 +93,50 @@ def test_terapkan_berguna_bolak_balik_dan_konsisten():
     assert kembalikan(hasil, sesi) == teks
 
 
+def test_samaran_tidak_memakai_kata_dari_teks_biasa():
+    """Kasus tugas-50/surat-045: samaran 'Ahmad' merusak 'Jl. Ahmad Dahlan' saat dikembalikan."""
+    sesi = PetaSesi()
+    teks1 = "Kantor di Jl. Ahmad Dahlan Kompleks Pemda Blok A."
+    assert terapkan(teks1, [], sesi, BERGUNA, rng=random.Random(0), hari_ini=HARI_INI) == teks1
+    for seed in range(200):
+        s = PetaSesi()
+        s.lihat_teks_biasa(teks1)
+        hasil = terapkan("Yudi melapor.", [Span(0, 4, E.NAMA)], s, BERGUNA, rng=random.Random(seed), hari_ini=HARI_INI)
+        assert not hasil.startswith(("Ahmad ", "Dahlan ", "Kantor ", "Kompleks ")), hasil
+
+
+def test_samaran_lama_yang_muncul_di_teks_biasa_ditandai_bentrok():
+    sesi = PetaSesi()
+    hasil = terapkan("Yudi melapor.", [Span(0, 4, E.NAMA)], sesi, BERGUNA, rng=random.Random(1), hari_ini=HARI_INI)
+    samaran = hasil.split(" ")[0]
+    terapkan(f"Kantor di Jl. {samaran} Dahlan.", [], sesi, BERGUNA, rng=random.Random(1), hari_ini=HARI_INI)
+    assert samaran in sesi.bentrok
+    with pytest.warns(UserWarning, match="ambigu"):
+        kembalikan(hasil, sesi)
+
+
+def test_nama_sama_beda_kapital_dikembalikan_persis():
+    teks = "Satria Prakoso melapor. Lalu satria prakoso datang lagi. SATRIA PRAKOSO tanda tangan."
+    spans = [Span(0, 14, E.NAMA), Span(29, 43, E.NAMA), Span(57, 71, E.NAMA)]
+    sesi = PetaSesi()
+    hasil = terapkan(teks, spans, sesi, BERGUNA, rng=random.Random(4), hari_ini=HARI_INI)
+    kecil = hasil.split("Lalu ")[1].split(" datang")[0]
+    besar = hasil.split("lagi. ")[1].split(" tanda")[0]
+    assert kecil.islower() and besar.isupper() and kecil == besar.lower()
+    assert kembalikan(hasil, sesi) == teks
+
+
+def test_kata_setelah_binti_nama_laki_laki():
+    from topeng.pseudonym.berguna import _daftar
+
+    laki = {n.upper() for n in _daftar("nama_depan_laki.txt")}
+    for seed in range(50):
+        baru = samaran_nama("SITI binti KARTO", random.Random(seed))
+        a, b, c = baru.split(" ")
+        assert b == "binti" and c in laki, baru
+        assert tebak_perempuan(a.title()) is True
+
+
 def test_gerbang_berguna_menjawab_pertanyaan_agregat():
     """Agen tetap bisa menghitung pelapor perempuan lansia di Kabupaten Bogor dari teks tersamar."""
     rng = random.Random(11)
