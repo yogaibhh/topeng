@@ -24,7 +24,7 @@ Agen AI yang membaca tabel pengaduan, dokumen, atau chat warga mengirim isinya k
 
 Di luar lingkup sampai ada alasan kuat: OCR KTP, antarmuka web, sertifikasi kepatuhan, bahasa daerah.
 
-## Status (20 Desember 2026)
+## Status (21 Desember 2026)
 
 - [x] Riset dasar format NIK dan kode wilayah ([docs/riset/format-nik-dan-wilayah.md](riset/format-nik-dan-wilayah.md))
 - [x] Generator entitas dan dokumen sintetis, dataset v0 dan v0.1 (belum dicek manusia)
@@ -33,7 +33,7 @@ Di luar lingkup sampai ada alasan kuat: OCR KTP, antarmuka web, sertifikasi kepa
 - [x] Uji utilitas agen dengan oracle terprogram ([docs/riset/utilitas-agen.md](riset/utilitas-agen.md))
 - [ ] Cek manusia 150 dokumen dan kesepakatan antar-penilai (`feat/cek-manusia`)
 - [ ] Uji utilitas agen dengan LLM nyata, minimal dua model (`feat/uji-llm`)
-- [ ] Proxy MCP stdio (`feat/proxy-mcp`)
+- [x] Proxy MCP stdio (`feat/proxy-mcp`): diuji ujung ke ujung dengan server MCP palsu (test otomatis) dan sekali dengan klien serta server SDK MCP Python 2.4 (manual); belum dicoba dengan Claude Desktop
 - [ ] Laporan teknis, kartu dataset final, rilis v0.1 (`docs/laporan-teknis`)
 
 ## Alur branch
