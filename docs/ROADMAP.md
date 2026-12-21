@@ -32,7 +32,7 @@ Di luar lingkup sampai ada alasan kuat: OCR KTP, antarmuka web, sertifikasi kepa
 - [x] Pustaka inti: penengah, samaran kotak dan berguna, peta sesi, audit, adaptor detektor
 - [x] Uji utilitas agen dengan oracle terprogram ([docs/riset/utilitas-agen.md](riset/utilitas-agen.md))
 - [ ] Cek manusia 150 dokumen dan kesepakatan antar-penilai (`feat/cek-manusia`)
-- [ ] Uji utilitas agen dengan LLM nyata, minimal dua model (`feat/uji-llm`)
+- [ ] Uji utilitas agen dengan LLM nyata, minimal dua model (`feat/uji-llm`): skrip Gemini API dan Ollama siap, belum dijalankan
 - [x] Proxy MCP stdio (`feat/proxy-mcp`): diuji ujung ke ujung dengan server MCP palsu (test otomatis) dan sekali dengan klien serta server SDK MCP Python 2.4 (manual); belum dicoba dengan Claude Desktop
 - [ ] Laporan teknis, kartu dataset final, rilis v0.1 (`docs/laporan-teknis`)
 

@@ -21,6 +21,7 @@ import re
 
 from bench.agen.klien import KlienLLM, OllamaKlien, OracleKlien, ollama_tersedia
 from bench.tasks.buat_tugas import HARI_INI
+from topeng.formats import nama_wilayah, normalisasi_angka
 from topeng.policy import Kebijakan, Mode
 from topeng.pseudonym import PetaSesi, kembalikan, terapkan
 from topeng.types import EntityType, Span
@@ -31,6 +32,7 @@ __all__ = [
     "KEBIJAKAN_BERGUNA",
     "siapkan_tugas_mode",
     "bentuk_prompt",
+    "petunjuk_llm",
     "nilai_jawaban",
     "jalankan_evaluasi",
     "perkirakan_token_dan_biaya",
@@ -109,6 +111,40 @@ def bentuk_prompt(pertanyaan: str, dokumen_teks: list[tuple[str, str]]) -> str:
     ]
     for did, teks in dokumen_teks:
         baris.append(f"[{did}] {teks}")
+    return "\n".join(baris)
+
+
+_KANDIDAT_NIK = re.compile(r"(?<!\d)(?:\d[\s.\-\u200b]?){15}\d(?!\d)")
+
+
+def petunjuk_llm(dokumen_teks: list[tuple[str, str]], hari_ini=HARI_INI) -> str:
+    """Petunjuk untuk LLM sungguhan, sama di ketiga mode: struktur NIK, tanggal acuan, format jawaban.
+
+    LLM tanpa alat tidak hafal kode wilayah Kemendagri, jadi nama kabupaten/kota untuk kode 4 digit
+    yang benar-benar muncul di dokumen ikut diberikan. Di mode kotak tidak ada NIK berangka, jadi
+    daftar ini kosong; itu memang informasi yang hilang karena samaran kotak.
+    """
+    kode: dict[str, str] = {}
+    for _, teks in dokumen_teks:
+        for m in _KANDIDAT_NIK.finditer(teks):
+            digit = normalisasi_angka(m.group(0))
+            nama = nama_wilayah(digit[:4]) if len(digit) == 16 else None
+            if nama:
+                kode[digit[:4]] = nama
+    baris = [
+        "Petunjuk:",
+        "- NIK 16 digit: 2 digit provinsi, 2 digit kabupaten/kota, 2 digit kecamatan, lalu tanggal lahir DDMMYY "
+        "(untuk perempuan, DD ditambah 40), lalu 4 digit nomor urut.",
+        f"- Tanggal acuan untuk menghitung umur: {hari_ini.isoformat()}.",
+    ]
+    if kode:
+        daftar = "; ".join(f"{k} = {v}" for k, v in sorted(kode.items()))
+        baris.append(f"- Kode kabupaten/kota (4 digit pertama NIK) yang muncul di dokumen: {daftar}.")
+    baris += [
+        "- Kalau jawabannya angka, akhiri dengan baris `JAWABAN: <angka>`.",
+        "- Kalau diminta JSON, jawab hanya dengan objek JSON.",
+        "- Kalau informasi tidak cukup untuk menjawab, jawab TIDAK_DIKETAHUI.",
+    ]
     return "\n".join(baris)
 
 
@@ -216,8 +252,12 @@ def jalankan_evaluasi(
     klien: KlienLLM,
     *,
     seed_dasar: int = 2026,
+    petunjuk: bool = False,
 ) -> dict:
-    """Jalankan satu klien di seluruh tugas dan ketiga mode."""
+    """Jalankan satu klien di seluruh tugas dan ketiga mode.
+
+    `petunjuk=True` menambahkan `petunjuk_llm()` ke prompt (dipakai untuk LLM sungguhan, tidak untuk Oracle).
+    """
     per_jenis: dict[str, dict[str, list[int]]] = defaultdict(
         lambda: {m: [0, 0] for m in MODE_URUTAN}
     )
@@ -228,6 +268,8 @@ def jalankan_evaluasi(
         for mode in MODE_URUTAN:
             dok_teks, sesi = siapkan_tugas_mode(tugas, dok_by_id, mode, seed=seed_dasar + idx)
             prompt = bentuk_prompt(tugas["pertanyaan"], dok_teks)
+            if petunjuk:
+                prompt = petunjuk_llm(dok_teks) + "\n\n" + prompt
             jawaban_agen = klien.jawab(prompt)
             benar = nilai_jawaban(tugas, jawaban_agen)
             per_jenis[tugas["jenis"]][mode][0] += int(benar)
@@ -365,7 +407,13 @@ def tulis_laporan(
     )
     for kelas_model, usd in estimasi["perkiraan_biaya_usd"].items():
         L.append(f"  - {kelas_model}: perkiraan **~USD ${usd:.4f}** (ilustratif; cek tarif resmi penyedia sebelum berjalan).")
-    L.append("- Tidak ada panggilan API berbayar yang dijalankan; `PaidAPIKlien` dinonaktifkan secara bawaan.")
+    nama_llm = [h["klien"] for h in hasil_semua if not h["klien"].startswith("Oracle")]
+    if nama_llm:
+        L.append(
+            f"- **LLM sungguhan yang dijalankan:** {', '.join(nama_llm)}. Prompt-nya diberi `petunjuk_llm()` "
+            "(struktur NIK, tanggal acuan, nama kabupaten/kota untuk kode yang muncul, format jawaban), sama di ketiga mode."
+        )
+    L.append("- `PaidAPIKlien` tetap dinonaktifkan; Gemini hanya dipanggil kalau `--gemini-model` diisi.")
     L.append("")
 
     # Contoh satu tugas di tiga mode (pilih tugas-01: agregat NIK perempuan 60+)
@@ -384,7 +432,8 @@ def tulis_laporan(
     for mode in MODE_URUTAN:
         mdata = contoh_r["mode"][mode]
         status = "BENAR" if mdata["benar"] else "SALAH"
-        L.append(f"### Mode `{mode}` — Jawaban Oracle: `{mdata['jawaban_agen']}` ({status})")
+        jawaban_satu = " ".join(str(mdata["jawaban_agen"]).split())[:300]
+        L.append(f"### Mode `{mode}` — Jawaban {hasil_semua[0]['klien']}: `{jawaban_satu}` ({status})")
         L.append("")
         for did, teks in mdata["dokumen_teks"][:2]:
             teks_satu = teks.replace("\n", " ")
@@ -447,13 +496,37 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=Path("docs/riset/utilitas-agen.md"))
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--ollama-model", default="", help="Nama model Ollama lokal (opsional)")
+    ap.add_argument("--gemini-model", default="",
+                    help="Nama model Gemini API (kunci dari env GEMINI_API_KEY). Lihat --gemini-daftar-model.")
+    ap.add_argument("--gemini-daftar-model", action="store_true",
+                    help="Cetak model Gemini yang bisa dipakai kunci ini, lalu keluar")
+    ap.add_argument("--gemini-cache", type=Path, default=Path("bench/hasil/gemini-cache.jsonl"),
+                    help="Cache jawaban; jalankan ulang perintah yang sama untuk melanjutkan run yang berhenti")
+    ap.add_argument("--gemini-jeda", type=float, default=4.0,
+                    help="Jeda minimum antar panggilan dalam detik (default 4, aman untuk tier gratis)")
+    ap.add_argument("--tanpa-oracle", action="store_true", help="Lewati OracleKlien")
     args = ap.parse_args(argv)
+
+    if args.gemini_daftar_model:
+        from bench.agen.gemini import daftar_model
+
+        print("\n".join(daftar_model()))
+        return 0
 
     dok_list = [json.loads(l) for l in args.data.read_text(encoding="utf-8").splitlines() if l.strip()]
     dok_by_id = {d["id"]: d for d in dok_list}
     tugas_list = [json.loads(l) for l in args.tasks.read_text(encoding="utf-8").splitlines() if l.strip()]
 
-    klien_list: list[KlienLLM] = [OracleKlien(hari_ini=HARI_INI)]
+    klien_list: list[KlienLLM] = [] if args.tanpa_oracle else [OracleKlien(hari_ini=HARI_INI)]
+    if args.gemini_model:
+        from bench.agen.gemini import CacheJawaban, GeminiKlien, kunci_dari_env
+
+        kunci_dari_env()  # gagal di awal kalau kunci belum diset, bukan setelah Oracle selesai
+        cache = CacheJawaban(args.gemini_cache)
+        print(f"Gemini {args.gemini_model}: {len(cache)} jawaban sudah ada di cache {args.gemini_cache}")
+        klien_list.append(GeminiKlien(args.gemini_model, cache=cache, jeda_antar_panggilan=args.gemini_jeda))
+    if not klien_list:
+        ap.error("tidak ada klien: hapus --tanpa-oracle atau isi --gemini-model")
     models_ollama = ollama_tersedia()
     if args.ollama_model:
         if args.ollama_model in models_ollama:
@@ -464,7 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         klien_list.append(OllamaKlien(models_ollama[0]))
 
     hasil_semua = [
-        jalankan_evaluasi(tugas_list, dok_by_id, k, seed_dasar=args.seed)
+        jalankan_evaluasi(tugas_list, dok_by_id, k, seed_dasar=args.seed, petunjuk=not isinstance(k, OracleKlien))
         for k in klien_list
     ]
     estimasi = perkirakan_token_dan_biaya(tugas_list, dok_by_id, seed_dasar=args.seed)

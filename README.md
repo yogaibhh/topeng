@@ -175,9 +175,31 @@ uv run python bench/kalimat_sulit/run.py --models models        # 20 kalimat sul
 uv run python bench/kalimat_sulit/run.py --models models \
     --data bench/data/v0.1/dokumen.jsonl --tanpa-rincian \
     --out docs/riset/mesin-dataset-v0.1.md --judul "Dataset v0.1"
-uv run python -m bench.run_agent                                # utilitas agen, 3 mode
+uv run python -m bench.run_agent                                # utilitas agen, 3 mode (oracle)
 uv run python -m bench.generator.dokumen --n-per-genre 150 --seed 2026 --out data.jsonl
 ```
+
+</details>
+
+<details>
+<summary><b>Uji utilitas dengan LLM sungguhan (Gemini API)</b></summary>
+
+<br>
+
+Oracle di atas adalah batas atas. Untuk mengukur LLM sungguhan, jalankan 50 tugas x 3 mode dengan model yang sama:
+
+```bash
+export GEMINI_API_KEY=...        # buat di Google AI Studio; jangan commit, jangan tempel di chat
+uv run python -m bench.run_agent --gemini-daftar-model          # lihat nama model yang tersedia
+uv run python -m bench.run_agent --gemini-model <nama-model> \
+    --out docs/riset/utilitas-agen-gemini.md
+```
+
+- 150 panggilan. Jeda bawaan 4 detik antar panggilan; 429 dari tier gratis dicoba ulang otomatis.
+- Jawaban disimpan di `bench/hasil/gemini-cache.jsonl`. Kalau berhenti karena kuota harian habis, jalankan perintah yang sama lagi besok: yang sudah dijawab tidak dipanggil ulang.
+- Prompt LLM diberi petunjuk yang sama di ketiga mode: struktur NIK, tanggal acuan, nama kabupaten/kota untuk kode yang muncul di dokumen, dan format jawaban.
+- Di tier gratis, Google boleh memakai prompt untuk memperbaiki produknya. Prompt di sini hanya berisi data sintetis, tapi jangan pakai skrip ini untuk data asli.
+- Model lokal: `--ollama-model <nama>` memakai Ollama dengan petunjuk yang sama.
 
 </details>
 
@@ -193,7 +215,7 @@ uv run python -m bench.generator.dokumen --n-per-genre 150 --seed 2026 --out dat
 - [x] Proxy MCP stdio: hasil `tools/call`, `resources/read`, `prompts/get`, dan permintaan sampling disamarkan; argumen dikembalikan; diuji ujung ke ujung dengan server MCP palsu
 - [x] Test otomatis di GitHub Actions (Python 3.11 sampai 3.13, dengan dan tanpa kawalLM, cek isi wheel)
 - [ ] Cek manusia 150 dokumen
-- [ ] Uji utilitas dengan LLM sungguhan
+- [ ] Uji utilitas dengan LLM sungguhan (skrip Gemini dan Ollama sudah siap, hasilnya belum ada)
 
 <details>
 <summary><b>Struktur repo</b></summary>
