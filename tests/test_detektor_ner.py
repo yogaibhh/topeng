@@ -1,6 +1,8 @@
 """Adaptor IndoPII Mini dan Redakta. Test yang butuh model dilewati kalau TOPENG_MODEL_DIR tidak diset."""
 
 import os
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -24,11 +26,15 @@ def test_folder_model_yang_tidak_ada_ditolak(tmp_path):
 
 
 def test_tokenizers_versi_1_ditolak(monkeypatch):
-    import tokenizers
-
-    monkeypatch.setattr(tokenizers, "__version__", "1.0.0")
+    # modul palsu, supaya test ini jalan juga tanpa extra [ner]
+    monkeypatch.setitem(sys.modules, "tokenizers", types.SimpleNamespace(__version__="1.0.0"))
     with pytest.raises(ImportError, match="tokenizers<1"):
         pastikan_tokenizers()
+
+
+def test_tokenizers_versi_0_diterima(monkeypatch):
+    monkeypatch.setitem(sys.modules, "tokenizers", types.SimpleNamespace(__version__="0.21.1"))
+    pastikan_tokenizers()
 
 
 def test_rangkaian_mode_tidak_dikenal():

@@ -4,6 +4,7 @@
 
 <br>
 
+[![Test](https://github.com/yogaibhh/topeng/actions/workflows/test.yml/badge.svg)](https://github.com/yogaibhh/topeng/actions/workflows/test.yml)
 [![Lisensi](https://img.shields.io/badge/lisensi-Apache--2.0-c8932f?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-2a1a2c?style=flat-square&logo=python&logoColor=f2cf7a)](pyproject.toml)
 [![Status](https://img.shields.io/badge/status-eksperimental-a8322d?style=flat-square)](docs/ROADMAP.md)
@@ -84,7 +85,7 @@ Angka utamanya adalah **dokumen bocor**: dokumen yang masih memuat minimal satu 
 | **Topeng `cepat`**: kawalLM + IndoPII Mini | 87 / 390 | 147 / 526 | 6–8 |
 | **Topeng `teliti`**: + Redakta | **34 / 390** | **21 / 526** | 34–49 |
 
-Tidak ada mesin tunggal yang cukup. kawalLM menangkap 100% NIK, HP, JKN, dan NIP di dataset v0 tapi tidak menangani nama. Model NER kuat di nama tapi memotong atau melewatkan nomor. Dirangkai lewat penengah yang **tidak pernah menyisakan potongan nomor**, kebocoran di IndoPII-Bench turun **61%**. Harganya: salah deteksi sekitar dua kali lipat dan sekitar 5 kali lebih lambat. Waktu diukur per dokumen di CPU laptop.
+Tidak ada mesin tunggal yang cukup. kawalLM menangkap 100% NIK, HP, JKN, dan NIP di dataset v0 tapi tidak menangani nama. Model NER kuat di nama tapi memotong atau melewatkan nomor. Dirangkai lewat penengah yang **tidak pernah menyisakan potongan nomor**, mode `teliti` menurunkan dokumen bocor di IndoPII-Bench dari 87 ke 34 dari 390 (**−61% dibanding `cepat`**) dan di dataset v0.1 dari 147 ke 21. Di IndoPII-Bench, `cepat` sama dengan IndoPII Mini saja (87), jadi penurunan itu datang dari menambah Redakta. Harganya: salah deteksi sekitar dua kali lipat dan sekitar 5 kali lebih lambat. Waktu diukur per dokumen di CPU laptop.
 
 ### Apakah agen masih berguna?
 
@@ -106,6 +107,13 @@ Laporan lengkap: [temuan minggu 1](docs/riset/temuan-minggu-1.md) · [utilitas a
 git clone https://github.com/yogaibhh/topeng.git
 cd topeng
 uv venv && uv pip install -e ".[semua,dev]"     # atau: pip install -e ".[semua,dev]"
+```
+
+Mau lihat alurnya dulu tanpa mengunduh apa pun? Contoh ini memakai detektor regex sederhana dan hanya butuh Python:
+
+```bash
+pip install -e .
+python examples/coba_tanpa_model.py
 ```
 
 Model NER tidak pernah diunduh diam-diam. Unduh sekali (Redakta sekitar 270 MB):
@@ -135,6 +143,8 @@ tersamar = gerbang.samarkan(teks, tool="baca_pengaduan")   # kirim ini ke LLM
 asli = gerbang.kembalikan(tersamar)                         # sama persis dengan teks
 ```
 
+Kalau `Gerbang` diberi `audit=LogAudit("audit.jsonl")`, `samarkan()` dicatat dengan arah `hasil` dan `kembalikan(..., tool=...)` dengan arah `argumen`. Log hanya berisi waktu, tool, arah, dan jumlah per jenis entitas.
+
 > [!IMPORTANT]
 > `tokenizers` 1.0 mengubah API-nya total dan tidak kompatibel dengan IndoPII Mini. Extra `ner` sudah mengunci `tokenizers<1`.
 
@@ -146,6 +156,7 @@ asli = gerbang.kembalikan(tersamar)                         # sama persis dengan
 ```bash
 uv pip install -e ".[semua,bench]"
 uv run pytest                                                   # set TOPENG_MODEL_DIR untuk test model
+                                                                # tanpa extra, test kawalLM dan model dilewati
 uv run python bench/kalimat_sulit/run.py --models models        # 20 kalimat sulit
 uv run python bench/kalimat_sulit/run.py --models models \
     --data bench/data/v0.1/dokumen.jsonl --tanpa-rincian \
@@ -165,6 +176,7 @@ uv run python -m bench.generator.dokumen --n-per-genre 150 --seed 2026 --out dat
 - [x] Data kode wilayah Kemendagri 2025: 38 provinsi, 514 kabupaten/kota, 7.285 kecamatan
 - [x] Generator dokumen sintetis 4 genre (chat WA, pengaduan, surat dinas, notulen) dengan pengacau
 - [x] Benchmark deteksi dan uji utilitas agen
+- [x] Test otomatis di GitHub Actions (Python 3.11 sampai 3.13, dengan dan tanpa kawalLM, cek isi wheel)
 - [ ] Cek manusia 150 dokumen
 - [ ] Uji utilitas dengan LLM sungguhan
 - [ ] Proxy MCP stdio
@@ -191,6 +203,7 @@ bench/
   konversi/      konverter IndoPII-Bench (datanya tidak disertakan, CC BY-SA)
   tasks/         50 tugas agen dan jawaban benar
   run_agent.py   uji utilitas agen 3 mode
+examples/        contoh tanpa model
 docs/            roadmap, catatan riset, aset
 ```
 
