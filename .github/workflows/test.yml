@@ -1,0 +1,53 @@
+name: test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  inti:
+    # tanpa extra: inti pustaka, generator, benchmark offline, dan contoh tanpa model
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: python examples/coba_tanpa_model.py
+
+  kawallm:
+    # dengan detektor nomor kawalLM (tanpa model NER, yang perlu diunduh ~300 MB)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[kawallm,dev]"
+      - run: pytest -q
+
+  paket:
+    # wheel harus membawa data wilayah dan daftar nama, bukan hanya kode
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - run: |
+          python -m venv /tmp/uji
+          /tmp/uji/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/uji/bin/python -c "from topeng.formats import semua_kecamatan; from topeng.pseudonym.berguna import tebak_perempuan; assert len(semua_kecamatan()) > 7000; assert tebak_perempuan('Siti Aminah') is True; print('wheel OK')"
