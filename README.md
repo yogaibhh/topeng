@@ -145,6 +145,20 @@ asli = gerbang.kembalikan(tersamar)                         # sama persis dengan
 
 Kalau `Gerbang` diberi `audit=LogAudit("audit.jsonl")`, `samarkan()` dicatat dengan arah `hasil` dan `kembalikan(..., tool=...)` dengan arah `argumen`. Log hanya berisi waktu, tool, arah, dan jumlah per jenis entitas.
 
+### Sebagai proxy MCP
+
+Bungkus server MCP yang sudah ada. Klien (Claude Desktop, IDE, agen) cukup menjalankan proxy sebagai ganti server:
+
+```json
+{
+  "command": "python",
+  "args": ["-m", "topeng.mcp_proxy", "--model-dir", "/path/models", "--audit", "/path/audit.jsonl",
+           "--", "python", "/path/server_pengaduan.py"]
+}
+```
+
+Opsi: `--mode cepat|teliti`, `--berguna NIK,NAMA` (jenis yang memakai samaran berguna; kosongkan untuk kotak semua), `--pabrik modul:fungsi` untuk detektor sendiri. Hasil `tools/call`, `resources/read`, `prompts/get` (termasuk pesan error) dan permintaan `sampling/createMessage` dari server disamarkan. Argumen `tools/call` dan `prompts/get` dikembalikan ke nilai asli sebelum sampai ke server. Pesan lain diteruskan apa adanya, dan baris non-JSON dari server dibuang.
+
 > [!IMPORTANT]
 > `tokenizers` 1.0 mengubah API-nya total dan tidak kompatibel dengan IndoPII Mini. Extra `ner` sudah mengunci `tokenizers<1`.
 
@@ -176,10 +190,10 @@ uv run python -m bench.generator.dokumen --n-per-genre 150 --seed 2026 --out dat
 - [x] Data kode wilayah Kemendagri 2025: 38 provinsi, 514 kabupaten/kota, 7.285 kecamatan
 - [x] Generator dokumen sintetis 4 genre (chat WA, pengaduan, surat dinas, notulen) dengan pengacau
 - [x] Benchmark deteksi dan uji utilitas agen
+- [x] Proxy MCP stdio: hasil `tools/call`, `resources/read`, `prompts/get`, dan permintaan sampling disamarkan; argumen dikembalikan; diuji ujung ke ujung dengan server MCP palsu
 - [x] Test otomatis di GitHub Actions (Python 3.11 sampai 3.13, dengan dan tanpa kawalLM, cek isi wheel)
 - [ ] Cek manusia 150 dokumen
 - [ ] Uji utilitas dengan LLM sungguhan
-- [ ] Proxy MCP stdio
 
 <details>
 <summary><b>Struktur repo</b></summary>
@@ -196,6 +210,7 @@ src/topeng/
   praproses.py   praproses dengan panjang tetap
   audit.py       log JSONL tanpa nilai asli
   gerbang.py     rangkaian detektor -> penengah -> samaran -> audit
+  mcp_proxy/     proxy MCP stdio di depan satu server MCP
 bench/
   generator/     pembuat entitas dan dokumen sintetis
   data/          dataset v0 dan v0.1 + kartu dataset
