@@ -174,3 +174,70 @@ def test_gerbang_berguna_menjawab_pertanyaan_agregat():
         info = parse_nik(n, hari_ini=HARI_INI)
         hitung += info.kode_kabupaten == "3201" and info.perempuan and kelompok_umur(info.tanggal_lahir, HARI_INI)[0] >= 60
     assert hitung == 1
+
+
+def test_coreference_nama_lengkap_dan_panggilan_bolak_balik():
+    teks = "Galih Miftah Wibowo melapor. Galih datang lagi dan galih menandatangani."
+    spans = [Span(0, 19, E.NAMA), Span(29, 34, E.NAMA), Span(51, 56, E.NAMA)]
+    sesi = PetaSesi()
+    hasil = terapkan(teks, spans, sesi, BERGUNA, rng=random.Random(7), hari_ini=HARI_INI)
+    lengkap = hasil.split(" melapor")[0]
+    panggilan1 = hasil.split("melapor. ")[1].split(" datang")[0]
+    panggilan2 = hasil.split("dan ")[1].split(" menandatangani")[0]
+    assert panggilan1 == lengkap.split()[0]
+    assert panggilan2 == panggilan1.lower()
+    assert not ({"galih", "miftah", "wibowo"} & set(hasil.casefold().split()))
+    assert kembalikan(hasil, sesi) == teks
+
+
+def test_coreference_panggilan_dulu_baru_nama_lengkap():
+    teks = "Galih melapor. Galih Miftah Wibowo datang lagi."
+    spans = [Span(0, 5, E.NAMA), Span(15, 34, E.NAMA)]
+    sesi = PetaSesi()
+    hasil = terapkan(teks, spans, sesi, BERGUNA, rng=random.Random(12), hari_ini=HARI_INI)
+    panggilan = hasil.split(" melapor")[0]
+    lengkap = hasil.split("melapor. ")[1].split(" datang")[0]
+    assert panggilan == lengkap.split()[0]
+    assert kembalikan(hasil, sesi) == teks
+
+
+def test_coreference_ambigu_tidak_disatukan():
+    teks = "Galih Pratama dan Galih Wibowo hadir. Galih bertanya."
+    spans = [Span(0, 13, E.NAMA), Span(18, 30, E.NAMA), Span(38, 43, E.NAMA)]
+    sesi = PetaSesi()
+    hasil = terapkan(teks, spans, sesi, BERGUNA, rng=random.Random(3), hari_ini=HARI_INI)
+    nama1 = hasil.split(" dan ")[0]
+    nama2 = hasil.split(" dan ")[1].split(" hadir.")[0]
+    panggilan = hasil.split("hadir. ")[1].split(" bertanya")[0]
+    assert panggilan not in {nama1.split()[0], nama2.split()[0]}
+    assert kembalikan(hasil, sesi) == teks
+
+
+def test_orang_berbeda_tidak_bentrok_nama_depan():
+    nama_laki = [
+        "Adi Pratama", "Agung Santoso", "Ahmad Fauzi", "Aji Nugroho", "Andi Saputra",
+        "Arif Hidayat", "Bagus Wijaya", "Bambang Setiawan", "Bayu Permana", "Budi Gunawan",
+    ]
+    sesi = PetaSesi()
+    depan_samaran = set()
+    rng = random.Random(2026)
+    for nama in nama_laki:
+        hasil = terapkan(nama, [Span(0, len(nama), E.NAMA)], sesi, BERGUNA, rng=rng, hari_ini=HARI_INI)
+        depan_samaran.add(hasil.split()[0].casefold())
+    assert len(depan_samaran) == len(nama_laki)
+
+
+def test_coreference_bentrok_teks_biasa_fallback_aman():
+    sesi = PetaSesi()
+    teks1 = "Galih Miftah Wibowo melapor."
+    hasil1 = terapkan(teks1, [Span(0, 19, E.NAMA)], sesi, BERGUNA, rng=random.Random(5), hari_ini=HARI_INI)
+    depan_samaran = hasil1.split()[0]
+    # kata depan samaran muncul sebagai teks biasa di dokumen kedua sebelum panggilan 1 kata muncul
+    teks2 = f"Lokasi di Jl. {depan_samaran} Raya. Galih datang."
+    spans2 = [Span(teks2.index("Galih"), teks2.index("Galih") + 5, E.NAMA)]
+    hasil2 = terapkan(teks2, spans2, sesi, BERGUNA, rng=random.Random(5), hari_ini=HARI_INI)
+    assert f"Jl. {depan_samaran} Raya." in hasil2
+    panggilan = hasil2.split("Raya. ")[1].split(" datang")[0]
+    assert panggilan.casefold() != depan_samaran.casefold()
+    assert f"Jl. {depan_samaran} Raya." in kembalikan(hasil2, sesi)
+    assert kembalikan(hasil2, sesi).endswith("Galih datang.")

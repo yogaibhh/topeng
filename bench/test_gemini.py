@@ -113,9 +113,9 @@ def test_petunjuk_memberi_kode_wilayah_di_berguna_tapi_tidak_di_kotak():
         baris = [b for b in teks.splitlines() if b.startswith("- Kode kabupaten/kota")]
         return set(re.findall(r"\b\d{4}\b", baris[0])) if baris else set()
 
-    # kode dari NIK hanya terbawa di mode berguna; di mode kotak yang tersisa hanya angka 16 digit
-    # yang memang bukan entitas (misalnya nomor VA pengecoh), sama seperti di mode lain
-    assert kode(petunjuk_llm(kotak)) < kode(petunjuk_llm(berguna))
+    # kode dari NIK hanya terbawa di mode berguna; di mode kotak tidak ada kode wilayah palsu dari nomor VA/rekening
+    assert kode(petunjuk_llm(kotak)) == set()
+    assert kode(petunjuk_llm(berguna))
     assert "2026-12-20" in petunjuk_llm(kotak)
 
 
@@ -139,3 +139,54 @@ def test_main_dengan_gemini_palsu_menulis_laporan_tanpa_oracle(tmp_path, monkeyp
     assert main(["--tanpa-oracle", "--gemini-model", "gemini-uji", "--gemini-jeda", "0",
                  "--gemini-cache", str(tmp_path / "c.jsonl"), "--out", str(out)]) == 0
     assert prompt_dilihat == []
+
+
+def test_main_dengan_beberapa_model_gemini_dipisah_koma(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", KUNCI_PALSU)
+    dipanggil = []
+
+    def kirim(url, kunci, body, timeout):
+        dipanggil.append(url)
+        return _ok("JAWABAN: 0")
+
+    monkeypatch.setattr(gemini, "_kirim", kirim)
+    out = tmp_path / "laporan.md"
+    assert main(["--tanpa-oracle", "--gemini-model", "m1, m2", "--gemini-jeda", "0",
+                 "--gemini-cache", str(tmp_path / "c.jsonl"), "--out", str(out)]) == 0
+    assert len(dipanggil) == 300
+    assert any("/models/m1:generateContent" in u for u in dipanggil)
+    assert any("/models/m2:generateContent" in u for u in dipanggil)
+    laporan = out.read_text(encoding="utf-8")
+    assert "## Hasil: Gemini (m1)" in laporan
+    assert "## Hasil: Gemini (m2)" in laporan
+    assert KUNCI_PALSU not in laporan
+
+
+def test_timeout_dicoba_ulang():
+    tidur = []
+    percobaan = [0]
+
+    def kirim(url, kunci, body, timeout):
+        percobaan[0] += 1
+        if percobaan[0] == 1:
+            raise TimeoutError("timed out")
+        return _ok("ok")
+
+    k = GeminiKlien("m", kunci=KUNCI_PALSU, jeda_antar_panggilan=0, kirim=kirim,
+                    tidur=tidur.append, log=lambda _: None)
+    assert k.jawab("p") == "ok"
+    assert tidur == [10.0]
+    assert k.panggilan == 2
+
+
+def test_cache_hitung_model(tmp_path):
+    cache = CacheJawaban(tmp_path / "cache.jsonl")
+    cache.simpan("m1", "a", "1")
+    cache.simpan("m1", "b", "2")
+    cache.simpan("m2", "a", "3")
+    assert cache.hitung_model("m1") == 2
+    assert cache.hitung_model("m2") == 1
+    assert cache.hitung_model("m3") == 0
+    ulang = CacheJawaban(tmp_path / "cache.jsonl")
+    assert ulang.hitung_model("m1") == 2
+    assert ulang.hitung_model("m2") == 1

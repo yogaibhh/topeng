@@ -23,6 +23,10 @@ Agen AI yang membaca tabel pengaduan, surat dinas, atau chat warga mengirim isin
 - **mengembalikan** nilai aslinya persis sesudah jawaban datang,
 - **mencatat** setiap akses tanpa pernah menyimpan nilai asli.
 
+| Kebocoran deteksi (IndoPII-Bench) | Utilitas agen (Oracle) | Utilitas LLM (`gemini-3.5-flash-lite`) | Keamanan & pemulihan |
+| :---: | :---: | :---: | :---: |
+| **−61%** dokumen bocor<br><sub>`teliti` 34/390 vs `cepat` 87/390</sub> | **50 / 50 (100%)**<br><sub>`berguna` vs `kotak` 24/50 (**+52%**)</sub> | **42 / 50 (84%)**<br><sub>`berguna` vs `asli` 43/50 & `kotak` 24/50 (**+36%**)</sub> | **0 bocor · 100% pulih**<br><sub>nilai asli tidak pernah tertulis di log</sub> |
+
 ## Seperti topeng
 
 Topeng menutup wajah, tapi bentuknya tetap terbaca. Penyamaran biasa mengganti NIK dengan `<NIK_1>`, sehingga agen kehilangan informasi yang sebenarnya dibutuhkan tugasnya. Topeng punya dua mode:
@@ -35,13 +39,16 @@ Topeng menutup wajah, tapi bentuknya tetap terbaca. Penyamaran biasa mengganti N
 
 Di mode **samaran berguna**, NIK palsu tetap valid strukturnya dan mempertahankan hanya atribut yang diizinkan kebijakan: di sini **Kota Bandung (3273), perempuan, kelompok umur 60+**. Tanggal lahir persis, kecamatan, dan nomor urut selalu diganti. Agen tetap bisa menjawab *"berapa pelapor perempuan lansia di Kota Bandung?"* tanpa melihat identitas siapa pun.
 
+Panggilan satu kata juga ikut tertaut dua arah saat rujukannya tidak ambigu: `Galih Miftah Wibowo … Galih` menjadi `Dwi Pangestu Fadillah … Dwi` (bukan dua orang berbeda), dan tetap pulih persis lewat `kembalikan()`.
+
 <details>
 <summary><b>Detail samaran berguna</b></summary>
 
 <br>
 
 - **NIK:** dibuat ulang dengan kode wilayah asli Kemendagri, tanggal lahir acak dalam kelompok umur yang sama (0–17, 18–29, 30–44, 45–59, 60+), hari +40 untuk perempuan, nomor urut acak. Pemisah asli (titik, spasi, tanda hubung) diikuti.
-- **Nama:** jumlah kata, gelar (`Drs. H. … M.Si.`), `bin`/`binti`, dan kapitalisasi tiap kemunculan dipertahankan. Jenis kelamin ditebak dari daftar nama depan; nama yang tidak dikenal (misalnya "Euis") mendapat jenis kelamin acak. Samaran tidak pernah memakai kata dari nama asli.
+- **Nama:** jumlah kata, gelar (`Drs. H. … M.Si.`), `bin`/`binti`, dan kapitalisasi tiap kemunculan dipertahankan. Jenis kelamin ditebak dari daftar nama depan; nama yang tidak dikenal (misalnya "Euis") mendapat jenis kelamin acak. Samaran tidak pernah memakai kata dari nama asli maupun teks biasa sesi.
+- **Coreference & anti-bentrok nama:** panggilan 1 kata ditautkan ke nama lengkap secara dua arah bila rujukannya tunggal dan tidak ambigu, dan nama depan palsu antar-orang berbeda dihindari agar penghitungan orang unik tetap tepat.
 - **Konsisten per sesi:** orang yang sama mendapat samaran yang sama, termasuk NIK yang ditulis dengan pemisah berbeda, sehingga agen tetap bisa menghitung orang unik.
 - **Jenis lain** (HP, NPWP, JKN, plat, alamat) memakai samaran kotak di v0.1.
 
@@ -89,17 +96,34 @@ Tidak ada mesin tunggal yang cukup. kawalLM menangkap 100% NIK, HP, JKN, dan NIP
 
 ### Apakah agen masih berguna?
 
-50 tugas agen (agregat per wilayah dan umur, menghitung orang unik, ringkasan tanpa nama, kontrol) di tiga mode, dinilai dengan oracle terprogram:
+50 tugas agen (agregat per wilayah dan umur, menghitung orang unik, ringkasan tanpa nama, kontrol) di tiga mode — diuji pada **Oracle terprogram** (batas atas) dan LLM sungguhan **`gemini-3.5-flash-lite`** (tier gratis, temperatur 0):
 
-| Mode | Akurasi | Kebocoran nilai asli |
-| --- | ---: | ---: |
-| Teks asli | 50 / 50 | – |
-| Samaran kotak | 24 / 50 | 0 |
-| **Samaran berguna** | **47 / 50** | **0** |
+| Penilai | Teks asli | Samaran kotak | Samaran berguna | Selisih (berguna − kotak) | Kebocoran nilai asli |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Oracle** (batas atas) | 50 / 50 (100%) | 24 / 50 (48%) | **50 / 50 (100%)** | **+52%** | **0** |
+| **Gemini** (`gemini-3.5-flash-lite`) | 43 / 50 (86%) | 24 / 50 (48%) | **42 / 50 (84%)** | **+36%** | **0** |
 
-Samaran kotak menghapus semua informasi wilayah dan umur (0 dari 23 tugas agregat benar). Samaran berguna memulihkannya (23 dari 23). Oracle adalah batas atas; uji dengan LLM sungguhan ada di [roadmap](docs/ROADMAP.md).
+Samaran kotak menghapus seluruh informasi wilayah dan umur (0 dari 23 tugas agregat benar). Dengan samaran berguna beserta coreference nama dua arah, **Oracle pulih penuh ke 50/50 (100%)** dan **Gemini (`gemini-3.5-flash-lite`) hampir menyamai teks asli (42/50 vs 43/50)** dengan 0 kebocoran nilai asli.
 
-Laporan lengkap: [temuan minggu 1](docs/riset/temuan-minggu-1.md) · [utilitas agen](docs/riset/utilitas-agen.md) · [format NIK dan wilayah](docs/riset/format-nik-dan-wilayah.md)
+<details>
+<summary><b>Rincian per jenis tugas (Oracle &amp; Gemini)</b></summary>
+
+<br>
+
+| Jenis tugas | Jumlah | Oracle (`asli` / `kotak` / `berguna`) | Gemini `asli` | Gemini `kotak` | Gemini `berguna` | Selisih Gemini (`berguna − kotak`) |
+| --- | ---: | :---: | ---: | ---: | ---: | ---: |
+| `agregat_nik` | 15 | 15 / 0 / **15** | 11/15 (73%) | 0/15 (0%) | **12/15 (80%)** | **+80%** |
+| `kelompok_kabupaten` | 8 | 8 / 0 / **8** | 7/8 (88%) | 0/8 (0%) | **5/8 (62%)** | **+62%** |
+| `orang_unik` | 10 | 10 / 7 / **10** | 8/10 (80%) | 7/10 (70%) | **9/10 (90%)** | **+20%** |
+| `ringkasan_tanpa_nama` | 9 | 9 / 9 / **9** | 9/9 (100%) | 9/9 (100%) | **8/9 (89%)** | −11% |
+| `kontrol` | 8 | 8 / 8 / **8** | 8/8 (100%) | 8/8 (100%) | **8/8 (100%)** | +0% |
+| **Total** | **50** | **50 / 24 / 50** | **43/50 (86%)** | **24/50 (48%)** | **42/50 (84%)** | **+36%** |
+
+> Catatan jujur: `gemini-3.5-flash-lite` unggul di `orang_unik` (**9/10** di `berguna` vs 7/10 di `kotak`) dan `agregat_nik` (**12/15** vs 0/15), tetapi masih sesekali salah di `kelompok_kabupaten` (5/8 vs 7/8 di `asli`) karena menghitung manual kode wilayah di banyak dokumen. Baru satu model LLM nyata yang selesai; model Gemini lain sedang mengalami HTTP 503/timeout pada saat pengujian dan akan dilengkapi untuk target minimal dua model.
+
+</details>
+
+Laporan lengkap: [temuan minggu 1](docs/riset/temuan-minggu-1.md) · [utilitas agen (Oracle)](docs/riset/utilitas-agen.md) · [utilitas agen (Gemini)](docs/riset/utilitas-agen-gemini.md) · [format NIK dan wilayah](docs/riset/format-nik-dan-wilayah.md)
 
 ## Mulai cepat
 
@@ -191,13 +215,14 @@ Oracle di atas adalah batas atas. Untuk mengukur LLM sungguhan, jalankan 50 tuga
 ```bash
 export GEMINI_API_KEY=...        # buat di Google AI Studio; jangan commit, jangan tempel di chat
 uv run python -m bench.run_agent --gemini-daftar-model          # lihat nama model yang tersedia
-uv run python -m bench.run_agent --gemini-model <nama-model> \
+uv run python -m bench.run_agent --gemini-model <model1,model2> \
     --out docs/riset/utilitas-agen-gemini.md
 ```
 
-- 150 panggilan. Jeda bawaan 4 detik antar panggilan; 429 dari tier gratis dicoba ulang otomatis.
-- Jawaban disimpan di `bench/hasil/gemini-cache.jsonl`. Kalau berhenti karena kuota harian habis, jalankan perintah yang sama lagi besok: yang sudah dijawab tidak dipanggil ulang.
-- Prompt LLM diberi petunjuk yang sama di ketiga mode: struktur NIK, tanggal acuan, nama kabupaten/kota untuk kode yang muncul di dokumen, dan format jawaban.
+- 150 panggilan per model. `--gemini-model` mendukung beberapa model dipisah koma (`m1,m2`) dan `--gemini-timeout` (bawaan 120 detik).
+- Jeda bawaan 4 detik antar panggilan; HTTP 429, 5xx, serta timeout/galat jaringan dicoba ulang otomatis tanpa pernah mencetak kunci API.
+- Jawaban disimpan di `bench/hasil/gemini-cache.jsonl` (per model + prompt). Kalau berhenti karena kuota harian habis, jalankan perintah yang sama lagi besok: yang sudah dijawab tidak dipanggil ulang.
+- Prompt LLM diberi petunjuk yang sama di ketiga mode: struktur NIK (kandidat 16 digit divalidasi `parse_nik()` agar nomor VA/rekening diabaikan), tanggal acuan, nama kabupaten/kota untuk kode yang muncul di dokumen, dan format jawaban.
 - Di tier gratis, Google boleh memakai prompt untuk memperbaiki produknya. Prompt di sini hanya berisi data sintetis, tapi jangan pakai skrip ini untuk data asli.
 - Model lokal: `--ollama-model <nama>` memakai Ollama dengan petunjuk yang sama.
 
@@ -207,15 +232,15 @@ uv run python -m bench.run_agent --gemini-model <nama-model> \
 
 - [x] Adaptor detektor kawalLM, IndoPII Mini, Redakta (dengan jendela bergeser untuk teks panjang), dan rangkaian `cepat` / `teliti`
 - [x] Penengah tumpang-tindih berbasis kelompok
-- [x] Samaran kotak dan samaran berguna untuk NIK dan nama, bisa dikembalikan persis
+- [x] Samaran kotak dan samaran berguna untuk NIK dan nama (termasuk coreference nama lengkap ↔ panggilan 1 kata dua arah & anti-bentrok nama depan), bisa dikembalikan persis
 - [x] Kebijakan per jenis entitas, log audit JSONL tanpa nilai asli
 - [x] Data kode wilayah Kemendagri 2025: 38 provinsi, 514 kabupaten/kota, 7.285 kecamatan
 - [x] Generator dokumen sintetis 4 genre (chat WA, pengaduan, surat dinas, notulen) dengan pengacau
-- [x] Benchmark deteksi dan uji utilitas agen
+- [x] Benchmark deteksi dan uji utilitas agen (Oracle **50/50**)
 - [x] Proxy MCP stdio: hasil `tools/call`, `resources/read`, `prompts/get`, dan permintaan sampling disamarkan; argumen dikembalikan; diuji ujung ke ujung dengan server MCP palsu
 - [x] Test otomatis di GitHub Actions (Python 3.11 sampai 3.13, dengan dan tanpa kawalLM, cek isi wheel)
 - [ ] Cek manusia 150 dokumen
-- [ ] Uji utilitas dengan LLM sungguhan (skrip Gemini dan Ollama sudah siap, hasilnya belum ada)
+- [ ] Uji utilitas dengan LLM sungguhan: 1 model selesai (`gemini-3.5-flash-lite`, [laporan](docs/riset/utilitas-agen-gemini.md)), 1 model lagi untuk target minimal 2 model
 
 <details>
 <summary><b>Struktur repo</b></summary>

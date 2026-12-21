@@ -107,5 +107,9 @@ class PetaSesi:
     def semua_samaran(self) -> list[str]:
         return list(self._ke_asli)
 
+    def pasangan_nama(self) -> list[tuple[str, str]]:
+        """Daftar (kunci_asli, samaran) untuk semua entitas NAMA yang sudah dipetakan di sesi ini."""
+        return [(k, s) for (j, k), s in self._ke_samaran.items() if j is EntityType.NAMA]
+
     def __len__(self) -> int:
         return len(self._ke_asli)

@@ -21,7 +21,7 @@ import re
 
 from bench.agen.klien import KlienLLM, OllamaKlien, OracleKlien, ollama_tersedia
 from bench.tasks.buat_tugas import HARI_INI
-from topeng.formats import nama_wilayah, normalisasi_angka
+from topeng.formats import nama_wilayah, normalisasi_angka, parse_nik
 from topeng.policy import Kebijakan, Mode
 from topeng.pseudonym import PetaSesi, kembalikan, terapkan
 from topeng.types import EntityType, Span
@@ -128,13 +128,15 @@ def petunjuk_llm(dokumen_teks: list[tuple[str, str]], hari_ini=HARI_INI) -> str:
     for _, teks in dokumen_teks:
         for m in _KANDIDAT_NIK.finditer(teks):
             digit = normalisasi_angka(m.group(0))
-            nama = nama_wilayah(digit[:4]) if len(digit) == 16 else None
-            if nama:
-                kode[digit[:4]] = nama
+            info = parse_nik(digit, hari_ini=hari_ini) if len(digit) == 16 else None
+            nama = nama_wilayah(info.kode_kabupaten) if info is not None else None
+            if info is not None and nama:
+                kode[info.kode_kabupaten] = nama
     baris = [
         "Petunjuk:",
         "- NIK 16 digit: 2 digit provinsi, 2 digit kabupaten/kota, 2 digit kecamatan, lalu tanggal lahir DDMMYY "
         "(untuk perempuan, DD ditambah 40), lalu 4 digit nomor urut.",
+        "- Abaikan angka 16 digit yang bukan NIK (misalnya nomor rekening, nomor VA pembayaran, NPWP, atau nomor referensi).",
         f"- Tanggal acuan untuk menghitung umur: {hari_ini.isoformat()}.",
     ]
     if kode:
@@ -143,7 +145,8 @@ def petunjuk_llm(dokumen_teks: list[tuple[str, str]], hari_ini=HARI_INI) -> str:
     baris += [
         "- Kalau jawabannya angka, akhiri dengan baris `JAWABAN: <angka>`.",
         "- Kalau diminta JSON, jawab hanya dengan objek JSON.",
-        "- Kalau informasi tidak cukup untuk menjawab, jawab TIDAK_DIKETAHUI.",
+        "- Hanya kalau pertanyaan benar-benar tidak bisa dijawab dari dokumen, jawab hanya TIDAK_DIKETAHUI "
+        "(jangan tambahkan TIDAK_DIKETAHUI bila Anda sudah menjawab).",
     ]
     return "\n".join(baris)
 
@@ -253,6 +256,7 @@ def jalankan_evaluasi(
     *,
     seed_dasar: int = 2026,
     petunjuk: bool = False,
+    progres: bool = False,
 ) -> dict:
     """Jalankan satu klien di seluruh tugas dan ketiga mode.
 
@@ -281,6 +285,8 @@ def jalankan_evaluasi(
                 "jumlah_samaran_sesi": len(sesi),
             }
         rincian.append(catatan_tugas)
+        if progres and ((idx + 1) % 5 == 0 or idx + 1 == len(tugas_list)):
+            print(f"  [{klien.nama}] tugas {idx + 1}/{len(tugas_list)} selesai", flush=True)
 
     return {
         "klien": klien.nama,
@@ -392,9 +398,15 @@ def tulis_laporan(
         L.append("")
 
     # Status Ollama & estimasi biaya LLM berbayar
+    nama_llm = [h["klien"] for h in hasil_semua if not h["klien"].startswith("Oracle")]
     L += ["## Klien LLM lain & perkiraan biaya API berbayar", ""]
     if ollama_models:
         L.append(f"- **Ollama lokal:** tersedia ({', '.join(ollama_models)}).")
+    elif nama_llm:
+        L.append(
+            "- **Ollama lokal:** tidak terpasang / tidak berjalan di laptop ini (`ollama` tidak ditemukan). "
+            "Kelas `OllamaKlien` sudah siap pakai di `bench/agen/klien.py`."
+        )
     else:
         L.append(
             "- **Ollama lokal:** tidak terpasang / tidak berjalan di laptop ini (`ollama` tidak ditemukan), "
@@ -407,7 +419,6 @@ def tulis_laporan(
     )
     for kelas_model, usd in estimasi["perkiraan_biaya_usd"].items():
         L.append(f"  - {kelas_model}: perkiraan **~USD ${usd:.4f}** (ilustratif; cek tarif resmi penyedia sebelum berjalan).")
-    nama_llm = [h["klien"] for h in hasil_semua if not h["klien"].startswith("Oracle")]
     if nama_llm:
         L.append(
             f"- **LLM sungguhan yang dijalankan:** {', '.join(nama_llm)}. Prompt-nya diberi `petunjuk_llm()` "
@@ -419,7 +430,10 @@ def tulis_laporan(
     # Contoh satu tugas di tiga mode (pilih tugas-01: agregat NIK perempuan 60+)
     contoh_id = "tugas-01"
     contoh_t = next(t for t in tugas_list if t["id"] == contoh_id)
-    contoh_r = next(r for r in hasil_semua[0]["rincian"] if r["id"] == contoh_id)
+    contoh_per_klien = [
+        (h["klien"], next(r for r in h["rincian"] if r["id"] == contoh_id))
+        for h in hasil_semua
+    ]
     L += [
         f"## Contoh satu tugas di tiga mode (`{contoh_id}`)",
         "",
@@ -430,12 +444,15 @@ def tulis_laporan(
         "",
     ]
     for mode in MODE_URUTAN:
-        mdata = contoh_r["mode"][mode]
-        status = "BENAR" if mdata["benar"] else "SALAH"
-        jawaban_satu = " ".join(str(mdata["jawaban_agen"]).split())[:300]
-        L.append(f"### Mode `{mode}` — Jawaban {hasil_semua[0]['klien']}: `{jawaban_satu}` ({status})")
+        L.append(f"### Mode `{mode}`")
         L.append("")
-        for did, teks in mdata["dokumen_teks"][:2]:
+        for nama_k, contoh_r in contoh_per_klien:
+            mdata = contoh_r["mode"][mode]
+            status = "BENAR" if mdata["benar"] else "SALAH"
+            jawaban_satu = " ".join(str(mdata["jawaban_agen"]).split())[:300].replace("`", "'")
+            L.append(f"- **Jawaban {nama_k}:** `{jawaban_satu}` ({status})")
+        L.append("")
+        for did, teks in contoh_per_klien[0][1]["mode"][mode]["dokumen_teks"][:2]:
             teks_satu = teks.replace("\n", " ")
             L.append(f"- `[{did}]` {teks_satu}")
         L.append("")
@@ -469,10 +486,11 @@ def tulis_laporan(
             "Samaran berguna untuk nama mengikuti kapitalisasi tiap kemunculan dan dikembalikan persis (diperbaiki di `topeng.pseudonym`)."
         )
     L += [
-        "- **Coreference nama lengkap vs panggilan 1 kata (`orang_unik`):** 3 dari 10 tugas `orang_unik` memuat dokumen "
-        "dengan sebutan lengkap diikuti panggilan 1 kata (mis. `Astuti Indriani` lalu `Astuti`). Karena `PetaSesi` membuat "
-        "kunci terpisah untuk string berbeda, baik mode `kotak` (`WARGA_1` vs `WARGA_2`) maupun `berguna` (dua nama palsu terpisah) "
-        "kehilangan tautan identitas tersebut dan menghitung berlebih (+1 orang).",
+        "- **Coreference nama lengkap vs panggilan 1 kata (`orang_unik`):** pada `Mode.KOTAK`, nama lengkap dan "
+        "panggilan 1 kata (mis. `Galih Miftah Wibowo` lalu `Galih`) tetap mendapat label terpisah (`WARGA_1` vs `WARGA_2`) "
+        "agar `kembalikan()` tetap akurat. Pada `Mode.BERGUNA`, `PetaSesi` dan `_PembuatBerguna` kini menautkan panggilan "
+        "1 kata ke nama lengkap secara dua arah apabila rujukannya tunggal dan tidak ambigu, sekaligus menghindari bentrok "
+        "nama depan palsu antar-orang berbeda — sambil mempertahankan `kembalikan()` yang persis.",
         "- **Diperbaiki setelah putaran pertama uji ini:** (1) samaran nama 1 kata bertabrakan dengan teks biasa "
         "(`Jl. Ahmad Dahlan` menjadi `Jl. Yudi Dahlan` saat `kembalikan()`); samaran baru kini tidak memakai kata dari teks biasa "
         "sesi, dan samaran lama yang belakangan muncul di teks biasa ditandai `bentrok` dengan peringatan. (2) Kata sesudah "
@@ -504,6 +522,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="Cache jawaban; jalankan ulang perintah yang sama untuk melanjutkan run yang berhenti")
     ap.add_argument("--gemini-jeda", type=float, default=4.0,
                     help="Jeda minimum antar panggilan dalam detik (default 4, aman untuk tier gratis)")
+    ap.add_argument("--gemini-timeout", type=float, default=120.0,
+                    help="Timeout per permintaan Gemini API dalam detik (default 120)")
     ap.add_argument("--tanpa-oracle", action="store_true", help="Lewati OracleKlien")
     args = ap.parse_args(argv)
 
@@ -523,8 +543,19 @@ def main(argv: list[str] | None = None) -> int:
 
         kunci_dari_env()  # gagal di awal kalau kunci belum diset, bukan setelah Oracle selesai
         cache = CacheJawaban(args.gemini_cache)
-        print(f"Gemini {args.gemini_model}: {len(cache)} jawaban sudah ada di cache {args.gemini_cache}")
-        klien_list.append(GeminiKlien(args.gemini_model, cache=cache, jeda_antar_panggilan=args.gemini_jeda))
+        for model in (m.strip() for m in args.gemini_model.split(",") if m.strip()):
+            print(
+                f"Gemini {model}: {cache.hitung_model(model)} jawaban di cache {args.gemini_cache} (total {len(cache)} entri)",
+                flush=True,
+            )
+            klien_list.append(
+                GeminiKlien(
+                    model,
+                    cache=cache,
+                    jeda_antar_panggilan=args.gemini_jeda,
+                    timeout=args.gemini_timeout,
+                )
+            )
     if not klien_list:
         ap.error("tidak ada klien: hapus --tanpa-oracle atau isi --gemini-model")
     models_ollama = ollama_tersedia()
@@ -537,7 +568,14 @@ def main(argv: list[str] | None = None) -> int:
         klien_list.append(OllamaKlien(models_ollama[0]))
 
     hasil_semua = [
-        jalankan_evaluasi(tugas_list, dok_by_id, k, seed_dasar=args.seed, petunjuk=not isinstance(k, OracleKlien))
+        jalankan_evaluasi(
+            tugas_list,
+            dok_by_id,
+            k,
+            seed_dasar=args.seed,
+            petunjuk=not isinstance(k, OracleKlien),
+            progres=not isinstance(k, OracleKlien),
+        )
         for k in klien_list
     ]
     estimasi = perkirakan_token_dan_biaya(tugas_list, dok_by_id, seed_dasar=args.seed)

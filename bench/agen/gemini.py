@@ -85,11 +85,13 @@ class CacheJawaban:
     def __init__(self, path: str | Path | None) -> None:
         self.path = Path(path) if path else None
         self._isi: dict[str, str] = {}
+        self._model: dict[str, str] = {}
         if self.path and self.path.exists():
             for baris in self.path.read_text(encoding="utf-8").splitlines():
                 if baris.strip():
                     rec = json.loads(baris)
                     self._isi[rec["kunci"]] = rec["jawaban"]
+                    self._model[rec["kunci"]] = rec.get("model", "")
 
     @staticmethod
     def kunci(model: str, prompt: str) -> str:
@@ -101,10 +103,14 @@ class CacheJawaban:
     def simpan(self, model: str, prompt: str, jawaban: str) -> None:
         k = self.kunci(model, prompt)
         self._isi[k] = jawaban
+        self._model[k] = model
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"kunci": k, "model": model, "jawaban": jawaban}, ensure_ascii=False) + "\n")
+
+    def hitung_model(self, model: str) -> int:
+        return sum(1 for m in self._model.values() if m == model)
 
     def __len__(self) -> int:
         return len(self._isi)
@@ -159,7 +165,16 @@ class GeminiKlien:
             if tunggu > 0:
                 self._tidur(tunggu)
             self._terakhir = time.monotonic()
-            status, isi = (self._kirim or _kirim)(url, self._kunci, body, self.timeout)
+            try:
+                status, isi = (self._kirim or _kirim)(url, self._kunci, body, self.timeout)
+            except (TimeoutError, urllib.error.URLError) as e:
+                self.panggilan += 1
+                self._log(
+                    f"Gemini galat jaringan ({type(e).__name__}), coba lagi dalam {jeda_coba:.0f} detik ({coba}/{self.maks_coba})"
+                )
+                self._tidur(jeda_coba)
+                jeda_coba = min(jeda_coba * 2, 300.0)
+                continue
             self.panggilan += 1
             if status == 200:
                 jawaban = _teks_jawaban(isi)

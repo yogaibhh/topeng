@@ -136,11 +136,29 @@ def ikuti_huruf_kemunculan(samaran: str, asli: str) -> str:
     return " ".join(_huruf_kata(s, a) for s, a in zip(kata_s, kata_a))
 
 
-def samaran_nama(nama: str, rng: random.Random) -> str:
+def kata_depan_nama(nama: str) -> tuple[str | None, bool]:
+    """Kembalikan (kata_depan_asli, adalah_nama_tunggal) dari nama tanpa gelar (berakhir titik)."""
+    kata = [k.rstrip(",") for k in nama.split() if k.rstrip(",") and not k.rstrip(",").endswith(".")]
+    if not kata or kata[0].casefold() in {"bin", "binti"}:
+        return None, False
+    return kata[0], len(kata) == 1
+
+
+def samaran_nama(
+    nama: str,
+    rng: random.Random,
+    *,
+    depan_paksa: str | None = None,
+    hindari_depan: set[str] | None = None,
+) -> str:
     perempuan = tebak_perempuan(nama)
     if perempuan is None:
         perempuan = rng.choice((False, True))
     depan = _daftar("nama_depan_perempuan.txt" if perempuan else "nama_depan_laki.txt")
+    if hindari_depan:
+        calon_depan = tuple(n for n in depan if n.casefold() not in hindari_depan) or depan
+    else:
+        calon_depan = depan
     belakang = _daftar("nama_belakang_perempuan.txt" if perempuan else "nama_belakang_laki.txt") \
         + _daftar("nama_belakang_umum.txt")
     keluar, pertama, nama_ayah = [], True, False
@@ -156,8 +174,10 @@ def samaran_nama(nama: str, rng: random.Random) -> str:
         if nama_ayah:
             baru = rng.choice(_daftar("nama_depan_laki.txt"))
             nama_ayah = False
+        elif pertama and depan_paksa is not None:
+            baru = depan_paksa
         else:
-            baru = rng.choice(depan if pertama else belakang)
+            baru = rng.choice(calon_depan if pertama else belakang)
         pertama = False
         keluar.append(_ikuti_huruf(baru, inti) + kata[len(inti):])
     return " ".join(keluar)

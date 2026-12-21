@@ -116,6 +116,13 @@ def test_kembalikan_mengembalikan_teks_asli() -> None:
             pulih = kembalikan(teks_samaran, sesi)
             assert pulih.casefold() == dok_by_id[did]["teks"].casefold()
 
+    # Pada seluruh 50 tugas mode berguna, kembalikan() selalu pulih persis tanpa bentrok
+    for idx, t in enumerate(tugas_list):
+        dok_teks, sesi = siapkan_tugas_mode(t, dok_by_id, "berguna", seed=2026 + idx)
+        assert not sesi.bentrok, f"bentrok di {t['id']}: {sesi.bentrok}"
+        for did, teks_samaran in dok_teks:
+            assert kembalikan(teks_samaran, sesi) == dok_by_id[did]["teks"]
+
 
 def test_oracle_klien_evaluasi_tiga_mode() -> None:
     _, dok_by_id, tugas_list = _muat_data_dan_tugas()
@@ -131,11 +138,12 @@ def test_oracle_klien_evaluasi_tiga_mode() -> None:
         assert pj["kontrol"][mode][0] == pj["kontrol"][mode][1]
         assert pj["ringkasan_tanpa_nama"][mode][0] == pj["ringkasan_tanpa_nama"][mode][1]
 
-    # Samaran berguna memulihkan seluruh akurasi agregat NIK & kelompok kabupaten yang hilang di kotak
+    # Samaran berguna memulihkan seluruh akurasi agregat NIK, kelompok kabupaten, dan orang unik
     assert pj["agregat_nik"]["kotak"][0] == 0
     assert pj["agregat_nik"]["berguna"][0] == pj["agregat_nik"]["berguna"][1]
     assert pj["kelompok_kabupaten"]["kotak"][0] == 0
     assert pj["kelompok_kabupaten"]["berguna"][0] == pj["kelompok_kabupaten"]["berguna"][1]
+    assert pj["orang_unik"]["berguna"][0] == pj["orang_unik"]["berguna"][1]
 
 
 def test_nilai_jawaban_dan_paid_api_stub() -> None:
