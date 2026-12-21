@@ -108,19 +108,33 @@ def samarkan_kotak(text: str, spans: list[Span], sesi: PetaSesi) -> str:
     return terapkan(text, spans, sesi)
 
 
+def _pola_samaran(sesi: PetaSesi) -> re.Pattern[str] | None:
+    samaran = sorted(sesi.semua_samaran(), key=len, reverse=True)
+    if not samaran:
+        return None
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, samaran)) + r")(?!\w)")
+
+
+def cari_samaran(text: str, sesi: PetaSesi) -> list[Span]:
+    """Posisi dan jenis setiap samaran yang dikenal sesi di `text` (untuk log audit arah argumen)."""
+    pola = _pola_samaran(sesi)
+    if pola is None:
+        return []
+    return [Span(m.start(), m.end(), sesi.jenis(m.group(0)), source="sesi") for m in pola.finditer(text)]
+
+
 def kembalikan(text: str, sesi: PetaSesi) -> str:
     """Ganti setiap samaran yang dikenal sesi dengan nilai aslinya. Teks lain, termasuk label asing, dibiarkan.
 
     Samaran di `sesi.bentrok` juga muncul sebagai teks biasa di dokumen lain sesi ini, jadi
     pengembaliannya bisa salah tempat; gerbang memberi peringatan untuk kasus itu.
     """
-    samaran = sorted(sesi.semua_samaran(), key=len, reverse=True)
-    if not samaran:
+    pola = _pola_samaran(sesi)
+    if pola is None:
         return text
     if sesi.bentrok:
         import warnings
 
         warnings.warn(f"{len(sesi.bentrok)} samaran juga muncul sebagai teks biasa; pengembalian bisa ambigu",
                       stacklevel=2)
-    pola = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, samaran)) + r")(?!\w)")
     return pola.sub(lambda m: sesi.asli(m.group(0)) or m.group(0), text)

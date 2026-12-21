@@ -1,6 +1,9 @@
 """Gerbang: rangkai detektor -> penengah -> samaran -> log audit.
 
-Ini yang nanti dipanggil proxy MCP untuk setiap hasil dan argumen tool.
+Ini yang nanti dipanggil proxy MCP untuk setiap hasil dan argumen tool:
+
+- `samarkan()` untuk hasil tool (server -> LLM), dicatat dengan arah "hasil";
+- `kembalikan()` untuk argumen tool (LLM -> server), dicatat dengan arah "argumen".
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from topeng.audit import LogAudit
 from topeng.detectors import Detector
 from topeng.merge import gabung
 from topeng.policy import Kebijakan, Mode
-from topeng.pseudonym import PetaSesi, kembalikan, terapkan
+from topeng.pseudonym import PetaSesi, cari_samaran, kembalikan, terapkan
 from topeng.types import Span
 
 
@@ -35,8 +38,14 @@ class Gerbang:
         self.sesi = PetaSesi()
 
     def deteksi(self, text: str) -> list[Span]:
-        spans = gabung(*(d.detect(text) for d in self.detektor))
-        return [s for s in spans if self.kebijakan.mode_untuk(s.type) is not Mode.BIARKAN]
+        # Jenis yang dibiarkan dibuang SEBELUM penengah. Kalau dibuang sesudahnya, span "biarkan"
+        # yang menang di penengah (misalnya HP yang ikut menutup nama di depannya) akan
+        # meloloskan entitas lain yang seharusnya disamarkan.
+        disaring = (
+            [s for s in d.detect(text) if self.kebijakan.mode_untuk(s.type) is not Mode.BIARKAN]
+            for d in self.detektor
+        )
+        return gabung(*disaring)
 
     def samarkan(self, text: str, *, tool: str = "-") -> str:
         spans = self.deteksi(text)
@@ -44,5 +53,7 @@ class Gerbang:
             self.audit.catat(tool=tool, arah="hasil", spans=spans)
         return terapkan(text, spans, self.sesi, self.kebijakan, rng=self.rng, hari_ini=self.hari_ini)
 
-    def kembalikan(self, text: str) -> str:
+    def kembalikan(self, text: str, *, tool: str = "-") -> str:
+        if self.audit:
+            self.audit.catat(tool=tool, arah="argumen", spans=cari_samaran(text, self.sesi))
         return kembalikan(text, self.sesi)

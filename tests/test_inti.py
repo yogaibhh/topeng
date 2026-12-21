@@ -121,3 +121,38 @@ def test_kawallm_dirangkai_di_gerbang():
     tersamar = g.samarkan(teks)
     assert tersamar == "Pak WARGA_1, nik sy NIK_1 hp HP_1 plat PLAT_1"
     assert g.kembalikan(tersamar) == teks
+
+
+def test_jenis_biarkan_tidak_meloloskan_entitas_lain_yang_tumpang_tindih():
+    # Satu detektor membaca nama + nomor sebagai satu HP. Kalau HP dibiarkan dan span itu
+    # menang di penengah, nama ikut lolos. Span "biarkan" harus dibuang sebelum penengah.
+    teks = "hubungi Siti Rahma 081234567890"
+    det = DetektorTetap("x", [("Siti Rahma", E.NAMA), ("Siti Rahma 081234567890", E.HP)])
+    k = Kebijakan(mode={E.HP: Mode.BIARKAN, E.NAMA: Mode.KOTAK})
+    tersamar = Gerbang([det], kebijakan=k).samarkan(teks)
+    assert "Siti" not in tersamar and "Rahma" not in tersamar
+    assert tersamar == "hubungi WARGA_1 081234567890"
+
+
+def test_audit_mencatat_arah_argumen_tanpa_nilai_asli(tmp_path):
+    det = DetektorTetap("x", [("Ani", E.NAMA), ("3201040509900001", E.NIK)])
+    g = Gerbang([det], audit=LogAudit(tmp_path / "audit.jsonl"))
+    tersamar = g.samarkan("Ani, NIK 3201040509900001", tool="baca_pengaduan")
+    argumen = f"cari laporan {tersamar.split(', ')[0]} dan {tersamar.split(' ')[-1]}"
+    assert g.kembalikan(argumen, tool="cari_laporan") == "cari laporan Ani dan 3201040509900001"
+    isi = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    assert "Ani" not in isi and "3201040509900001" not in isi
+    hasil, arg = (json.loads(b) for b in isi.splitlines())
+    assert hasil["arah"] == "hasil" and arg["arah"] == "argumen"
+    assert arg["tool"] == "cari_laporan" and arg["entitas"] == {"NAMA": 1, "NIK": 1}
+
+
+def test_cari_samaran_kosong_untuk_sesi_baru():
+    from topeng.pseudonym import cari_samaran
+
+    assert cari_samaran("WARGA_1 NIK_1", PetaSesi()) == []
+
+
+def test_blokir_kalau_ragu_belum_ada_dan_ditolak_terang():
+    with pytest.raises(NotImplementedError):
+        Kebijakan(blokir_kalau_ragu=True)

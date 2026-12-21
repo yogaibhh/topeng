@@ -101,6 +101,9 @@ class PetaSesi:
     def asli(self, samaran: str) -> str | None:
         return self._ke_asli.get(samaran)
 
+    def jenis(self, samaran: str) -> EntityType:
+        return self._jenis[samaran]
+
     def semua_samaran(self) -> list[str]:
         return list(self._ke_asli)
 
